@@ -1,0 +1,16 @@
+#!/bin/sh
+# glueguy commit-msg hook: blocks commit messages that contain a term from the
+# denylist kept outside the repository (.git/info/denylist). See scripts/pre-commit.
+
+denylist="$(git rev-parse --git-dir)/info/denylist"
+[ -f "$denylist" ] || exit 0
+
+patterns=$(mktemp)
+grep -vE '^[[:space:]]*(#|$)' "$denylist" > "$patterns"
+status=0
+if [ -s "$patterns" ] && grep -v '^#' "$1" | grep -q -i -E -f "$patterns"; then
+  echo "STOP: the commit message contains a denylisted term (not shown). Rewrite the message."
+  status=1
+fi
+rm -f "$patterns"
+exit $status

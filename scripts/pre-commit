@@ -1,0 +1,65 @@
+#!/bin/sh
+# glueguy pre-commit hook.
+#
+# Install once per clone (Git Bash, macOS, Linux):
+#   cp scripts/pre-commit scripts/commit-msg .git/hooks/
+#   chmod +x .git/hooks/pre-commit .git/hooks/commit-msg
+#
+# 1. Blocks files that must never be committed.
+# 2. Requires a provenance header on data files (tools/check_provenance.py).
+# 3. Scans staged content and file names against a denylist kept OUTSIDE the
+#    repository: .git/info/denylist (one extended regex per line, case-insensitive,
+#    '#' comments allowed). Only file:line is printed, never the matched text.
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$staged" ] && exit 0
+status=0
+
+# 1. Forbidden files --------------------------------------------------------
+blocked=$(printf '%s\n' "$staged" | grep -iE '\.(pdf|db|sqlite3?|zip|xlsx?)$|(^|/)\.env(\.|$)|^data/raw/|(^|/)CLAUDE\.local\.md$|(^|/)settings\.local\.json$')
+if [ -n "$blocked" ]; then
+  echo "STOP: these files must never be committed:"
+  printf '%s\n' "$blocked" | sed 's/^/  - /'
+  status=1
+fi
+
+# 2. Provenance headers -----------------------------------------------------
+find_python() {
+  if [ -n "$GLUEGUY_PYTHON" ]; then printf '%s\n' "$GLUEGUY_PYTHON"; return 0; fi
+  for c in .venv/Scripts/python.exe .venv/bin/python; do
+    if [ -x "$c" ]; then printf '%s\n' "$c"; return 0; fi
+  done
+  for c in "py -3" python3 python; do
+    # shellcheck disable=SC2086
+    if $c -c "import sys; sys.exit(sys.version_info < (3, 11))" >/dev/null 2>&1; then
+      printf '%s\n' "$c"; return 0
+    fi
+  done
+  return 1
+}
+if py=$(find_python); then
+  # shellcheck disable=SC2086
+  $py tools/check_provenance.py --staged || status=1
+else
+  echo "WARNING: no Python >= 3.11 found; provenance check skipped."
+fi
+
+# 3. Denylist (content and file names) --------------------------------------
+denylist="$(git rev-parse --git-dir)/info/denylist"
+if [ -f "$denylist" ]; then
+  patterns=$(mktemp)
+  grep -vE '^[[:space:]]*(#|$)' "$denylist" > "$patterns"
+  if [ -s "$patterns" ]; then
+    hits=$(git grep --cached -n -I -i -E -f "$patterns" | cut -d: -f1-2)
+    names=$(printf '%s\n' "$staged" | grep -i -E -f "$patterns")
+    if [ -n "$hits" ] || [ -n "$names" ]; then
+      echo "STOP: denylisted terms found (the terms themselves are not shown):"
+      [ -n "$hits" ] && printf '%s\n' "$hits" | sed 's/^/  - content: /'
+      [ -n "$names" ] && printf '%s\n' "$names" | sed 's/^/  - file name: /'
+      status=1
+    fi
+  fi
+  rm -f "$patterns"
+fi
+
+exit $status
