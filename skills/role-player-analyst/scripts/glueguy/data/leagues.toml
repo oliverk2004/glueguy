@@ -1,0 +1,68 @@
+# League presets. Every value cites the rule it comes from (docs/PROVENANCE.md).
+# Sources were read on 2026-11-28; the edition is named in `document`.
+# Values that are the same in every league (five players on the court) are
+# still cited per league, so each preset stands on its own.
+
+[nba]
+label = "NBA"
+periods = 4
+period_minutes = 12
+overtime_minutes = 5
+players_on_court = 5
+foul_limit = 6
+
+[nba.sources]
+document = "NBA Official Rules, official.nba.com (2026-27 rulebook pages)"
+periods = "Rule No. 5, Section IV (overtime follows a tie at the end of the fourth period)"
+period_minutes = "Rule No. 5, Section II (regulation periods are twelve minutes)"
+overtime_minutes = "Rule No. 5, Section II (overtime periods are five minutes)"
+players_on_court = "Rule No. 3, Section I (each team consists of five players)"
+foul_limit = "Rule No. 3, Section I (disqualified on the sixth personal foul; stays in the game if no eligible substitute remains)"
+
+[ncaa_m]
+label = "NCAA men"
+periods = 2
+period_minutes = 20
+overtime_minutes = 5
+players_on_court = 5
+foul_limit = 5
+
+[ncaa_m.sources]
+document = "NCAA 2026-27 Men's Basketball Rules (August 2026)"
+periods = "Rule 5, Section 6, Art. 1 (two halves of 20 minutes)"
+period_minutes = "Rule 5, Section 6, Art. 1 (two halves of 20 minutes)"
+overtime_minutes = "Rule 5, Section 6, Art. 1 and Section 9, Art. 3 (extra periods of five minutes)"
+players_on_court = "Rule 3, Section 2, Art. 1 (each team consists of five players)"
+foul_limit = "Rule 4, Section 12, Art. 1 (disqualified on the fifth foul, personal and Class A technical fouls included)"
+
+[ncaa_w]
+label = "NCAA women"
+periods = 4
+period_minutes = 10
+overtime_minutes = 5
+players_on_court = 5
+foul_limit = 5
+
+[ncaa_w.sources]
+document = "NCAA 2025-26 and 2026-27 Women's Basketball Rules (August 2026)"
+periods = "Rule 5, Section 6, Art. 1 (four 10-minute quarters)"
+period_minutes = "Rule 5, Section 6, Art. 1 (four 10-minute quarters)"
+overtime_minutes = "Rule 5, Section 6, Art. 1 (each overtime is five minutes)"
+players_on_court = "Rule 3, Section 2, Art. 1 (each team consists of five players)"
+foul_limit = "Rule 4, Section 12, Art. 1 (disqualified on the fifth foul, personal, flagrant 1 and technical fouls included)"
+
+[fiba]
+label = "FIBA"
+periods = 4
+period_minutes = 10
+overtime_minutes = 5
+players_on_court = 5
+foul_limit = 5
+
+[fiba.sources]
+document = "FIBA Official Basketball Rules 2026, v1.0 (valid as of 1 October 2026)"
+periods = "Art. 8.1 (4 quarters of 10 minutes)"
+period_minutes = "Art. 8.1 (4 quarters of 10 minutes)"
+overtime_minutes = "Art. 8.7 (overtimes of 5 minutes)"
+players_on_court = "Art. 4.2.2 (5 team members of each team on the court)"
+foul_limit = "Art. 41.1 and 41.3 (a player with 5 fouls must leave; later fouls are charged to the head coach)"

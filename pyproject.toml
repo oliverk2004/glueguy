@@ -63,3 +63,7 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.isort]
+# The package lives in the skill folder (D-004), where ruff cannot discover it.
+known-first-party = ["glueguy"]
