@@ -22,13 +22,18 @@ One phase at a time (`/phase <n>`). A phase is done when its done-criteria pass.
 → **Status 2026-11-27:** done. The hook blocked both test cases in this repository, 31 tests pass, and CI is green on Ubuntu/3.11 and Windows/3.14 with the privacy scan active. The D-009 data decision is still open and is due before P6.
 
 ## P1 — Schema, IO, presets, validation
-- [ ] JSON as the canonical input; CSV with `row_type`; column aliases (3P / FG3M / 3PM; FIBA 2PM-A → FGM); the provenance comment line is skipped
-- [ ] League presets `nba`, `ncaa_m`, `ncaa_w`, `fiba`, each value cited
-- [ ] Accounting identities (row, column, minutes, cross-team); recomputation of supplied percentages
-- [ ] Privacy-minimal mode: one player row plus team and opponent totals
-- [ ] `tools/make_synthetic.py`: seeded box scores that satisfy every identity, with trap injection
+- [x] JSON as the canonical input; CSV with `row_type`; column aliases (3P / FG3M / 3PM; FIBA 2PM-A → FGM); the provenance comment line is skipped
+- [x] League presets `nba`, `ncaa_m`, `ncaa_w`, `fiba`, each value cited
+- [x] Accounting identities (row, column, minutes, cross-team); recomputation of supplied percentages
+- [x] Privacy-minimal mode: one player row plus team and opponent totals
+- [x] `tools/make_synthetic.py`: seeded box scores that satisfy every identity, with trap injection
 
 **Done when:** every injected error yields exactly the right check ID and cell, and privacy-minimal input works.
+→ **Status 2026-11-28:** done.
+- There are 29 checks with IDs, and `analyze.py validate` exits 0 when the input is consistent, 2 when it is not and 1 when the file cannot be read.
+- Every injection scenario yields exactly its expected check IDs and cells: 25 scenarios × 4 leagues × 3 seeds × JSON and CSV. Each row, column and cross-team identity also has a scenario in which it is the only finding.
+- Privacy-minimal input validates, and the part-of-whole and cross-team checks run on it.
+- The preset values cite the 2026 rulebooks.
 
 ## P2 — Metrics, pooling, rest-of-team
 - [ ] Metric registry (`MetricSpec`), capability matrix, `explain <id>`

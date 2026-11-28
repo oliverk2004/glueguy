@@ -3,7 +3,7 @@
 **A role-aware basketball stats analyst for Claude, built so you can verify it.**
 The library computes every number. Claude only interprets. The design goal: the final text cannot contain a number the library did not compute.
 
-> **Building in public.** This is phase 0 of 8, so there is nothing to install yet. The plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
+> **Building in public.** Phase 1 of 8 is done: the input format and the validator exist, but there is nothing to install yet. The plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Why
 
@@ -20,7 +20,7 @@ Language models repeat the same mistakes, and they also make numbers up.
 
 | | What it does |
 |---|---|
-| **Numbers from code** | Claude writes the narrative with placeholders such as `{tp_pct}` and `{tp_pct.lo}`. A renderer fills them from the library's output, and a linter rejects any digit the model typed. A wrong number cannot be written in the first place. |
+| **Numbers from code** | Claude writes the narrative with placeholders such as `{fg3_pct}` and `{fg3_pct.lo}`. A renderer fills them from the library's output, and a linter rejects any digit the model typed. A wrong number cannot be written in the first place. |
 | **Honest uncertainty** | Every rate comes with an interval and a probability. The wording ("likely", "almost certain") is computed from them, in both directions: no overclaiming on 5-of-6, no hedging on 160-of-180. |
 | **Take checker** | Paste a claim ("bad defender, 2 steals all month") together with the data. You get a verdict (supported · not supported · can't tell from a box score · misleading frame) and a list of what to check on film. |
 | **Evals** | Trap cases where plain models typically misread the stats, run with and without the skill. Results will be reported as they come out, weak spots included. |

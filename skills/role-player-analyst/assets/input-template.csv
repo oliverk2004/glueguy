@@ -1,0 +1,5 @@
+# source: synthetic
+row_type,game,name,min,fgm,fga,fg3m,fg3a,ftm,fta,orb,drb,reb,ast,stl,blk,tov,pf,pts,plus_minus
+player,1,,,,,,,,,,,,,,,,,,
+team,1,,,,,,,,,,,,,,,,,,
+opponent,1,,,,,,,,,,,,,,,,,,
