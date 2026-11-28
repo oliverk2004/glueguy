@@ -10,6 +10,10 @@ Parked ideas. Nothing here gets built until it is moved into the roadmap.
 
 See the v0.2, v0.3 and moonshot lists in [ROADMAP.md](ROADMAP.md).
 
+Parked during P1:
+- **Dead-ball rebounds as an optional input.** They would turn `cross.reb_le_misses` into the Stats Manual's exact accuracy check (team A ORB + team B DRB = team A missed shots). That is useful for the v0.2 screenshot checksums.
+- **An opponent TEAM line.** In NCAA, points scored in the wrong basket go to TEAM. The team side handles this through the `unassigned` row, but an opponent's TEAM points still fail its points identity, and the error message says why.
+
 ## Considered and not planned
 
 | Idea | Why not (for now) |

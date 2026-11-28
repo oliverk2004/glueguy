@@ -24,13 +24,55 @@ Bulk data is never committed (`data/raw/` is gitignored), and no non-public data
 - Basketball-Reference and Sports-Reference are not scraped.
 - Takedown: if you represent a rights holder and want a file removed, please open an issue.
 
+## Rulebooks and manuals
+
+Read on 2026-11-28. Short references below point into these documents.
+
+| Short name | Document |
+|---|---|
+| NBA | NBA Official Rules, official.nba.com (2026-27 rulebook pages) |
+| NCAA-M | NCAA 2026-27 Men's Basketball Rules (August 2026) |
+| NCAA-W | NCAA 2025-26 and 2026-27 Women's Basketball Rules (August 2026) |
+| FIBA | FIBA Official Basketball Rules 2026, v1.0 (valid as of 1 October 2026) |
+| Stats Manual | NCAA 2026-27 Basketball Statisticians' Manual |
+| NBA glossary | NBA.com stats glossary, nba.com/stats/help/glossary |
+
+## League presets
+
+`skills/role-player-analyst/scripts/glueguy/data/leagues.toml` cites a rule for every value; `tests/test_leagues.py` fails if one is missing.
+
+| Preset | Regulation | Overtime | On court | Foul-out | Sources |
+|---|---|---|---|---|---|
+| `nba` | 4 x 12 min | 5 min | 5 | 6th personal foul | NBA Rule 5 Sec. II and IV; Rule 3 Sec. I |
+| `ncaa_m` | 2 x 20 min | 5 min | 5 | 5th foul | NCAA-M Rule 5-6-1, 5-9-3; Rule 3-2-1; Rule 4-12-1 |
+| `ncaa_w` | 4 x 10 min | 5 min | 5 | 5th foul | NCAA-W Rule 5-6-1; Rule 3-2-1; Rule 4-12-1 |
+| `fiba` | 4 x 10 min | 5 min | 5 | 5th foul | FIBA Art. 8.1, 8.7, 4.2.2, 41.1, 41.3 |
+
 ## Metrics, rules, roles and checks
 
-This table is filled in as items are implemented (P1–P4), one row per item.
+One row per item, filled in as items are implemented (P1–P4). Judgment calls behind a check (tolerances, severities) are in `DECISIONS.md`.
 
 | ID | Kind | Source | Notes |
 |---|---|---|---|
-| _(none yet)_ | | | |
+| `schema.*` | check | This project's input format (`references/input-format.md`, D-010) | Reading the input, not basketball. |
+| `row.nonnegative` | check | Stats Manual Sec. 1–7: every statistic is a count of credited events | |
+| `row.made_le_attempts` | check | Stats Manual Sec. 1 Art. 2 and Sec. 2 Art. 2: a make is credited only for an attempt that scores | |
+| `row.fg3_le_fg` | check | NCAA-M Rule 5-1-1 and 5-1-4; NBA Rule 5 Sec. I: a three-point try is a try for field goal | |
+| `row.fg_split` | check | Same as `row.fg3_le_fg`: two- and three-point tries partition field-goal tries | |
+| `row.pts` | check | NBA Rule 5 Sec. I; NCAA-M Rule 5-1-3, 5-1-4, 5-1-13; FIBA Art. 16.2.1 (2, 3 and 1 points) | TEAM-line points: NCAA-M Rule 5-1-4(a), Stats Manual Sec. 1 Art. 8(b) (D-014). |
+| `row.reb` | check | NBA glossary: OREB and DREB are the rebounds collected on offense and on defense | |
+| `row.pct` | check | NBA glossary: FG%, 3P%, FT% are makes divided by attempts | Tolerance: D-011. |
+| `row.min_le_game` | check | League presets (period and overtime lengths); Stats Manual Sec. 9 (minutes to the second or the nearest minute) | |
+| `row.pf_le_limit` | check | League presets (foul-out limit) | Warning only: NBA Rule 3 Sec. I keeps a sixth-foul player in when no substitute is left (D-014). |
+| `row.ast_le_fgm` | check | Stats Manual Sec. 5: only one assist on any field goal | |
+| `col.sum` | check | Stats Manual Sec. 1 Art. 8(b), Sec. 3 Art. 1(b), Sec. 4 A.R. 12–13: team statistics no player earns go on the TEAM line, so the totals are the player lines plus the TEAM line | Full box score only (D-012). |
+| `col.part_le_whole` | check | Follows from `col.sum` with non-negative counts | Privacy-minimal input (D-012). |
+| `col.minutes` | check | League presets: players on the court x game length | Overtime inference: D-013. |
+| `col.plus_minus` | check | NBA glossary (+/-: point differential while on the floor) with five players on the court: each point counts for five players | |
+| `col.ast_le_teammate_fgm` | check | Stats Manual Sec. 5: a player cannot get the assist and the field goal on the same possession | |
+| `cross.stl_le_opp_tov` | check | Stats Manual Sec. 6: a steal is credited when the action causes a turnover by an opponent | |
+| `cross.blk_le_opp_missed_fga` | check | Stats Manual Sec. 7 and Sec. 1 Art. 6: a blocked shot is a field-goal attempt that is not made | |
+| `cross.reb_le_misses` | check | Stats Manual Sec. 3 Art. 1 (one rebound per missed FGA or FTA) and the Statistics Accuracy Check (team A ORB + team B DRB = team A missed shots, dead-ball rebounds included) | An inequality, because box-score totals leave dead-ball rebounds out (D-014). |
 
 ## Methods
 

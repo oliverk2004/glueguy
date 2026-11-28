@@ -14,3 +14,12 @@ _(Draft by Claude; rewrite in your own words.)_
 - **CI details.**
   - In a multi-line step, GitHub's default Windows shell (pwsh) only checks the exit code of the last command, so a failing `ruff check` would pass silently. The test job therefore sets `shell: bash`.
   - The logs of a public repository are public, so the CI privacy scan reports only counts and never paths, because a path could itself contain a term.
+
+## P1 — Schema, IO, presets, validation (2026-11-28)
+_(Draft by Claude; rewrite in your own words.)_
+- **The best source for box-score identities is a statisticians' manual, not a rulebook.** The NCAA Basketball Statisticians' Manual defines steals, blocks, assists and the TEAM line in terms that become inequalities directly. It even ends with a "Statistics Accuracy Check" for rebounds. The rulebooks supply only the game length, the point values and the foul limits.
+- **Rounding needs intervals, not a magic tolerance.** A box score with whole minutes rarely adds up to exactly 200. Reading 31 as 30:30–31:30 and summing the intervals accepts every correctly rounded box score and still catches real errors. A test of mine expected a one-minute excess to fail, and the validator was right to accept it.
+- **A typo cannot be isolated to its row in a full box score.** The row residuals add up to the team-total residual, so one wrong cell always fails both its row identity and its column sum. Together the two point at the cell, which is the 2D-parity idea planned for v0.2, already visible in P1's findings.
+- **Surprise:** in NCAA, a field goal scored in the wrong basket is credited to TEAM, not to a player, so the team's points can exceed 2·FGM + 3PM + FTM.
+- **Test-design lesson:** an injection that breaks exactly one check has to compensate the other cells. Writing those compensations exposed two mistakes in my own test edits: the plus-minus sum caught a margin change I had missed.
+- **Tooling:** argparse exits 2 on usage errors, which collided with "invalid input". The rulebook PDFs were too large for the fetch tool, so they were downloaded and read page by page.

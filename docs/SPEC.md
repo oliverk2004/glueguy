@@ -23,7 +23,7 @@ See `CLAUDE.md`: numbers from code, validate first, standard-library runtime, co
 ## Functional requirements
 
 ### F1 Input
-- JSON is the canonical format. CSV uses one row per line with a `row_type` column (`player`, `team`, `opponent`, `roster`). The skill transcribes pasted tables and screenshots into the CSV template.
+- JSON is the canonical format. CSV uses one row per line with a `row_type` column (`player`, `roster`, `unassigned` for the TEAM line, `team`, `opponent`). The skill transcribes pasted tables and screenshots into the CSV template. The format is specified in `skills/role-player-analyst/references/input-format.md`.
 - One player's line(s) plus team and opponent totals are enough (privacy-minimal input); teammates' rows are optional.
 - Optional fields: `league`, `declared_role`, `external` (user-supplied ORtg / PER / EFF, interpreted, not recomputed), `context`, `take`.
 - Multiple games are pooled: counts are summed, percentages are never averaged.
@@ -31,6 +31,7 @@ See `CLAUDE.md`: numbers from code, validate first, standard-library runtime, co
 ### F2 Validation
 - Accounting identities: row (PTS = 2·FGM + 3PM + FTM, REB = ORB + DRB, makes ≤ attempts, 3PM ≤ FGM, MIN ≤ game length), column (roster sums = team totals, minutes = 5 · (game length + OT)), cross-team (STL ≤ opponent TOV, BLK ≤ opponent missed FGA, AST ≤ FGM), and recomputation of supplied percentages.
 - On failure: exit code 2 and no analysis, unless `--accept` is given, which is recorded in the output.
+- Every check has an ID and reports the cells involved; the full list is in `references/input-format.md`, with sources in `PROVENANCE.md`.
 
 ### F3 Metrics
 
