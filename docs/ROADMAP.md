@@ -1,0 +1,89 @@
+# Roadmap
+
+One phase at a time (`/phase <n>`). A phase is done when its done-criteria pass. Estimate for v0.1: 3–5 weeks.
+
+**v0.1 = four signature features:**
+- **S1** parameterized narrative (the model never types a number),
+- **S2** honest uncertainty and computed wording,
+- **S3** role-aware take checker,
+- **S4** trap-case evals with and without the skill.
+
+---
+
+## P0 — Skeleton and privacy firewall
+- [ ] Repository skeleton: pyproject (stdlib runtime; dev and research extras), ruff, pytest, MIT license, `.gitattributes`
+- [ ] CI: tests and lint on Ubuntu/3.11 and Windows/3.14, provenance check, privacy scan
+- [ ] `CLAUDE.md`, `/phase` command, docs (SPEC, ROADMAP, DECISIONS, PROVENANCE, IDEAS, LEARNING_LOG)
+- [ ] Hooks for forbidden files, provenance headers and the denylist (content, file names, commit messages), with end-to-end tests
+- [ ] Repository public on GitHub, `DENYLIST` secret set
+- [ ] Data decision recorded (D-009), by the maintainer before P6
+
+**Done when:** the hook blocks a denylisted term and a CSV without a provenance header, CI is green, and the repository is public.
+
+## P1 — Schema, IO, presets, validation
+- [ ] JSON as the canonical input; CSV with `row_type`; column aliases (3P / FG3M / 3PM; FIBA 2PM-A → FGM); the provenance comment line is skipped
+- [ ] League presets `nba`, `ncaa_m`, `ncaa_w`, `fiba`, each value cited
+- [ ] Accounting identities (row, column, minutes, cross-team); recomputation of supplied percentages
+- [ ] Privacy-minimal mode: one player row plus team and opponent totals
+- [ ] `tools/make_synthetic.py`: seeded box scores that satisfy every identity, with trap injection
+
+**Done when:** every injected error yields exactly the right check ID and cell, and privacy-minimal input works.
+
+## P2 — Metrics, pooling, rest-of-team
+- [ ] Metric registry (`MetricSpec`), capability matrix, `explain <id>`
+- [ ] v0.1 metrics (SPEC F3) with season pooling and rest-of-team references
+- [ ] Generated `references/metrics.md`; CI checks that it is fresh
+
+**Done when:** every metric has a hand-computed test with its source, a test shows that pooled ≠ averaged, and the property tests pass.
+
+## P3 — Uncertainty and wording
+- [ ] `betainc` / `betaincinv`, Jeffreys intervals, probability above a reference, attempts-to-confidence, delta-method TS% interval
+- [ ] Probability-to-wording bands (recorded as a D-entry)
+
+**Done when:** closed-form identities and frozen vectors pass, the TS% interval is within the Monte Carlo tolerance, and attempts-to-confidence is monotone.
+
+## P4 — Rules, roles, context questions
+- [ ] 9 rules in `rules.toml`; 5 declared roles in `roles.toml` with visibility levels and film checks; the `take` field; `elicit`
+- [ ] Meta-tests: each rule has a triggering and a non-triggering fixture, non-empty sources and valid metric IDs
+
+**Done when:** the meta-tests pass and the maintainer has approved every interpretation and film-check text.
+
+## P5 — Render, SKILL.md, plugin
+- [ ] Placeholders, footnotes, receipt; the linter covers every error class (SPEC F6)
+- [ ] `SKILL.md` (~150 lines) and references; `plugin.json` and `marketplace.json`; zip build for claude.ai
+
+**Done when:** the linter catches every error class, the plugin installs from the GitHub marketplace, and the zip works in claude.ai (CSV, screenshot, Finnish).
+
+## P6 — Real NBA cases
+- [ ] `research/fetch_nba.py` and `research/find_traps.py` → candidates → the maintainer verifies them → fixtures with provenance headers (or the D-009 fallback)
+
+**Done when:** every trap that uses real data has at least one verified case.
+
+## P7 — Evals and the v0.1 release
+- [ ] 8–10 trap cases with maintainer-written expectations; billed runs with and without the skill (at least 2 runs)
+- [ ] README results table, `docs/PATTERN.md` v1, tag `v0.1.0` and a GitHub release
+
+**Done when:** the README numbers come from the report file, variance is reported, and the full-history privacy scan is clean.
+
+**If behind schedule, cut in this order:** STL%/BLK%/per-100 → roles 5 → 3 → evals 10 → 6 → the Windows CI leg.
+
+---
+
+## v0.2 (Jan–Feb)
+- Screenshot input with accounting identities as checksums: a single misread cell is localized as in a 2D parity check, and a correction is suggested, never applied automatically. Plus a vision benchmark (misread rate with and without the check loop).
+- Empirical-Bayes shrinkage with priors estimated from real NBA data, including stabilization points.
+- Dean Oliver's individual ORtg, implemented twice independently and cross-checked. PER is interpreted, never computed.
+- Cross-model evals (does the skill lift a small model?), with cost per analysis.
+- Audience modes (player / coach / scout) and the full EN+FI confidence vocabulary.
+- A Pyodide demo on GitHub Pages (the deterministic part, no API key).
+
+## v0.3 (spring)
+- "RoleBench", but only with at least 30 cases and at least one outside annotator; cases published under CC-BY-4.0.
+- Validation studies on real NBA data, published to Pages: shrinkage vs raw, PER vs usage, All-Defensive players with low STL% and BLK%.
+- Per-game trend bands; cross-league per-100 comparisons with user-supplied league references.
+- Data-driven archetypes, only if validation supports them; PyPI release.
+
+## Moonshots
+- Usage-scaling ranges, backtested.
+- Play-by-play integration (assisted vs unassisted, on/off with uncertainty).
+- An expert loop in which disagreements with the skill become new eval cases.

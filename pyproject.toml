@@ -1,0 +1,65 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "glueguy"
+dynamic = ["version"]
+description = "A verifiable, role-aware basketball stats analyst for Claude: the library computes every number, the model only interprets."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Oliver Kandén" }]
+keywords = [
+  "basketball",
+  "sports-analytics",
+  "claude",
+  "agent-skills",
+  "llm-evaluation",
+  "uncertainty",
+]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+]
+# The runtime is the Python standard library only, by design (docs/DECISIONS.md, D-003).
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "hypothesis>=6", "ruff>=0.8"]
+research = ["nba_api==1.12.0", "pandas>=2.2"]
+
+[project.urls]
+Repository = "https://github.com/oliverk2004/glueguy"
+Issues = "https://github.com/oliverk2004/glueguy/issues"
+
+[tool.hatch.version]
+path = "skills/role-player-analyst/scripts/glueguy/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["skills/role-player-analyst/scripts/glueguy"]
+
+[tool.hatch.build.targets.sdist]
+include = ["skills/role-player-analyst/scripts/glueguy", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["skills/role-player-analyst/scripts"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]

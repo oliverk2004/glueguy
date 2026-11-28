@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+
+# Local-only files (never commit)
+CLAUDE.local.md
+.claude/settings.local.json
+.env
+.env.*
+data/raw/
+data/cache/
+
+# Eval run outputs (curated results are copied to docs/ by hand)
+skills/role-player-analyst/evals/results/
+*-workspace/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
