@@ -11,14 +11,15 @@ One phase at a time (`/phase <n>`). A phase is done when its done-criteria pass.
 ---
 
 ## P0 — Skeleton and privacy firewall
-- [ ] Repository skeleton: pyproject (stdlib runtime; dev and research extras), ruff, pytest, MIT license, `.gitattributes`
-- [ ] CI: tests and lint on Ubuntu/3.11 and Windows/3.14, provenance check, privacy scan
-- [ ] `CLAUDE.md`, `/phase` command, docs (SPEC, ROADMAP, DECISIONS, PROVENANCE, IDEAS, LEARNING_LOG)
-- [ ] Hooks for forbidden files, provenance headers and the denylist (content, file names, commit messages), with end-to-end tests
-- [ ] Repository public on GitHub, `DENYLIST` secret set
+- [x] Repository skeleton: pyproject (stdlib runtime; dev and research extras), ruff, pytest, MIT license, `.gitattributes`
+- [x] CI: tests and lint on Ubuntu/3.11 and Windows/3.14, provenance check, privacy scan
+- [x] `CLAUDE.md`, `/phase` command, docs (SPEC, ROADMAP, DECISIONS, PROVENANCE, IDEAS, LEARNING_LOG)
+- [x] Hooks for forbidden files, provenance headers and the denylist (content, file names, commit messages), with end-to-end tests
+- [x] Repository public on GitHub, `DENYLIST` secret set
 - [ ] Data decision recorded (D-009), by the maintainer before P6
 
 **Done when:** the hook blocks a denylisted term and a CSV without a provenance header, CI is green, and the repository is public.
+→ **Status 2026-11-27:** done. The hook blocked both test cases in this repository, 31 tests pass, and CI is green on Ubuntu/3.11 and Windows/3.14 with the privacy scan active. The D-009 data decision is still open and is due before P6.
 
 ## P1 — Schema, IO, presets, validation
 - [ ] JSON as the canonical input; CSV with `row_type`; column aliases (3P / FG3M / 3PM; FIBA 2PM-A → FGM); the provenance comment line is skipped
