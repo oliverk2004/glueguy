@@ -39,3 +39,10 @@ _(Draft by Claude; rewrite in your own words.)_
 - **Absolute tolerances fail at the edges.** The inverse incomplete beta needed a relative stopping rule for quantiles below 1e-15. Shapes in the hundreds leave about 12 good digits, because log B(a, b) subtracts large lgamma values.
 - **Honest limits are tests too.** 5/6 from three comes out "almost certain" above 35.7 % under a flat prior. A test now says so in plain words, so that nobody mistakes the wording for a safeguard (D-023).
 - **Tooling:** a Python heredoc whose string replacement failed left the file untouched, by design: everything was written at the end. The Edit tool is safer for multi-line code changes.
+
+## P4 — Rules, roles, context questions (2026-11-29, in review)
+_(Draft by Claude; rewrite in your own words.)_
+- **A firing and a quiet case per rule found a real gap.** "He was +15" did not register as a plus-minus take until the keyword lists learned numbers with a sign.
+- **Prefer computed thresholds.** The small-sample rule fires on the width of the computed interval rather than on a fixed attempt count, so the rate and the sample decide it together.
+- **Short keywords need word boundaries.** "per" would have matched "percent" and "perimeter".
+- **Generated references double as review sheets.** The maintainer approves texts by reading `references/rules.md`, not TOML.

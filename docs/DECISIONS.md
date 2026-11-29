@@ -116,3 +116,20 @@ Seven fixed bands for the probability that a claim is true:
 
 ## D-023: What P3 does not protect against (2026-11-29)
 The Jeffreys prior is nearly flat: it does not know that a true 45 % three-point shooter is rare. So 5/6 from three against a 35.7 % reference comes out "almost certain", even though the 80 % interval (58 to 95 %) shows how little six attempts say. P3 reports both numbers and does not pretend otherwise. The safeguards come later: the small-sample rule and the linter's ban on certainty words while it is active (P4 and P5), and the empirical-Bayes priors of v0.2. A test records this behaviour, so nobody mistakes the wording for a safeguard.
+
+## D-024: Rule thresholds (2026-11-29, drafts for the maintainer)
+- `small_sample_rate` fires when a shooting percentage's 80 % interval is wider than 20 percentage points. The threshold comes from the computed uncertainty, not from a fixed attempt count, so it adapts to the rate: about 40 attempts at 50 %, fewer near 0 or 100 %.
+- `small_minutes_extrapolation` fires under 12 minutes a game, and `ortg_low_usage` under 16 % usage.
+- `plus_minus_noise` fires on a plus-minus take over fewer than 10 games, and `average_of_percentages` when supplied game percentages average at least 1 point away from the pooled value.
+- Rules that look at the take match keyword lists, in English and Finnish (`rules.toml`, `[topics]`). A keyword ending in `*` matches the start of a word, and the others match whole words, so "percent" is not "PER".
+- These numbers are judgment calls for the maintainer to confirm or change.
+
+## D-025: Role signals (2026-11-29, drafts for the maintainer)
+- Against the rest of the team, a signal is consistent when the P3 probability in the expected direction is at least 2/3, inconsistent at most 1/3, and otherwise can't tell. These are the wording edges of D-020.
+- For shares (and the rest-of-team metrics without a probability model, TOV% and FTr), the signal is consistent 15 % beyond the reference in the expected direction and inconsistent 15 % beyond it the other way. The reference is the structural 20 % or the teammates' value. Under 40 minutes, a signal can't tell.
+- There is no role score: the analysis lists the signals (D-007).
+
+## D-026: Take verdicts and context questions (2026-11-29)
+- A take's topics come from the keyword lists. A take about defense or plus-minus allows only "can't tell from a box score" or "misleading frame", because the box score does not see most of it. So does a shooting or efficiency take while `small_sample_rate` fires.
+- Otherwise all four verdicts are allowed, and the narrative chooses one (P5).
+- Context questions: at most three, from fired rules with high severity first, then the declared role. In non-interactive runs they are listed under "Context that would change this" (SPEC F5).

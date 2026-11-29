@@ -61,10 +61,12 @@ One phase at a time (`/phase <n>`). A phase is done when its done-criteria pass.
 - Open: on tiny samples the flat prior is bold (D-023), which P4 and v0.2 address.
 
 ## P4 — Rules, roles, context questions
-- [ ] 9 rules in `rules.toml`; 5 declared roles in `roles.toml` with visibility levels and film checks; the `take` field; `elicit`
-- [ ] Meta-tests: each rule has a triggering and a non-triggering fixture, non-empty sources and valid metric IDs
+- [x] 9 rules in `rules.toml`; 5 declared roles in `roles.toml` with visibility levels and film checks; the `take` field; `elicit`
+- [x] Meta-tests: each rule has a triggering and a non-triggering fixture, non-empty sources and valid metric IDs
+- [ ] The maintainer has approved every interpretation and film-check text (`references/rules.md`; set `status = "approved"`)
 
 **Done when:** the meta-tests pass and the maintainer has approved every interpretation and film-check text.
+→ **Status 2026-11-29:** the meta-tests pass. The texts and thresholds (D-024 to D-026) are drafts awaiting the maintainer's approval.
 
 ## P5 — Render, SKILL.md, plugin
 - [ ] Placeholders, footnotes, receipt; the linter covers every error class (SPEC F6)
