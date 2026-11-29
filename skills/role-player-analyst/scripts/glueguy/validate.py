@@ -72,7 +72,8 @@ def _fmt_minutes(value: float) -> str:
     return f"{seconds // 60}:{seconds % 60:02d}"
 
 
-def _game_gp(game: Game) -> int:
+def game_gp(game: Game) -> int:
+    """Games covered by a game entry: 1, or the team's games played for season totals."""
     for row in (game.team, game.opponent):
         if row is not None and row.gp:
             return row.gp
@@ -85,6 +86,38 @@ def _sum_minutes(rows: list[Row]) -> Minutes | None:
     lo = sum(row.minutes.lo for row in rows)
     hi = sum(row.minutes.hi for row in rows)
     return Minutes(lo, hi, f"{_fmt_minutes((lo + hi) / 2)} summed over the player rows")
+
+
+def resolve_overtimes(game: Game, league: League | None) -> tuple[int, str, str | None]:
+    """Overtime periods in a game: given, inferred exactly from team minutes, or assumed 0.
+
+    Returns (overtimes, how, note); `how` is given, inferred, assumed or unknown (no
+    league), and `note` explains an inferred overtime (D-013).
+    """
+    if game.overtimes is not None:
+        return game.overtimes, "given", None
+    if league is None:
+        return 0, "unknown", None
+    gp = game_gp(game)
+    candidates = [row.minutes for row in (game.team, game.opponent) if row and row.minutes]
+    if not candidates and game.full_box:
+        summed = _sum_minutes([r for r in game.members if r.row_type != "unassigned"])
+        if summed:
+            candidates.append(summed)
+    for minutes in candidates:
+        for k in range(0, 10 * gp + 1):
+            total = PLAYERS_ON_COURT * league.game_minutes(overtimes=k, games=gp)
+            if total > minutes.hi + EPS:
+                break
+            if total >= minutes.lo - EPS:
+                note = None
+                if k:
+                    note = (
+                        f"game {game.id}: overtimes not given; {k} inferred from the "
+                        f"team minutes ({minutes.text})"
+                    )
+                return k, "inferred", note
+    return 0, "assumed", None
 
 
 class _Checker:
@@ -108,30 +141,10 @@ class _Checker:
     # -- overtime --------------------------------------------------------------------------
 
     def overtimes(self, game: Game) -> tuple[int, str]:
-        """The number of overtime periods: given, inferred from team minutes, or assumed 0."""
-        if game.overtimes is not None:
-            return game.overtimes, "given"
-        if self.league is None:
-            return 0, "unknown"
-        gp = _game_gp(game)
-        candidates = [row.minutes for row in (game.team, game.opponent) if row and row.minutes]
-        if not candidates and game.full_box:
-            summed = _sum_minutes([r for r in game.members if r.row_type != "unassigned"])
-            if summed:
-                candidates.append(summed)
-        for minutes in candidates:
-            for k in range(0, 10 * gp + 1):
-                total = PLAYERS_ON_COURT * self.league.game_minutes(overtimes=k, games=gp)
-                if total > minutes.hi + EPS:
-                    break
-                if total >= minutes.lo - EPS:
-                    if k:
-                        self.report.notes.append(
-                            f"game {game.id}: overtimes not given; {k} inferred from the "
-                            f"team minutes ({minutes.text})"
-                        )
-                    return k, "inferred"
-        return 0, "assumed"
+        overtimes, how, note = resolve_overtimes(game, self.league)
+        if note:
+            self.report.notes.append(note)
+        return overtimes, how
 
     # -- checks ----------------------------------------------------------------------------
 
@@ -288,7 +301,7 @@ class _Checker:
             if row.has("pf"):
                 self.skip("row.pf_le_limit", "league not set")
             return
-        gp = row.gp or _game_gp(game)
+        gp = row.gp or game_gp(game)
         if row.minutes is not None:
             limit = self.league.game_minutes(overtimes=overtimes, games=gp)
             self.ran("row.min_le_game")
@@ -416,7 +429,7 @@ class _Checker:
         if self.league is None:
             self.skip("col.minutes", "league not set")
             return
-        gp = _game_gp(game)
+        gp = game_gp(game)
         expected = PLAYERS_ON_COURT * self.league.game_minutes(overtimes=overtimes, games=gp)
         hint = "; if the game went to overtime, set overtimes" if how == "assumed" else ""
         targets: list[tuple[Minutes, list[Cell], str]] = []
@@ -559,9 +572,17 @@ def validate_text(text: str, kind: str | None = None, league: str | None = None)
     return validate_box(box, league, findings)
 
 
-def validate_path(path: str | Path, league: str | None = None) -> Report:
-    """Validate a file. Raises OSError if it cannot be read."""
+def load_and_validate(
+    path: str | Path, league: str | None = None
+) -> tuple[BoxScore | None, Report]:
+    """Read and validate a file; the box score is None if it could not be parsed at all.
+    Raises OSError if the file cannot be read."""
     box, findings = load_path(path)
     if box is None:
-        return Report(findings=findings)
-    return validate_box(box, league, findings)
+        return None, Report(findings=findings)
+    return box, validate_box(box, league, findings)
+
+
+def validate_path(path: str | Path, league: str | None = None) -> Report:
+    """Validate a file. Raises OSError if it cannot be read."""
+    return load_and_validate(path, league)[1]
