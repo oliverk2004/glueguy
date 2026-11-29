@@ -45,13 +45,20 @@ One phase at a time (`/phase <n>`). A phase is done when its done-criteria pass.
 - The registry has 49 metrics, each with its formula, declared inputs and source. `analyze.py analyze` writes analysis.json, and `explain <id> [file]` shows a formula and the inputs it used.
 - Every metric has a hand-computed test, and a test shows pooled ≠ averaged (3/11 against 0.6).
 - The property tests pass: doubling changes no rate, the bounds hold, minutes-weighted shares average 20 %, and the rest of the team equals the teammates' rows.
-- Open: the maintainer checks the B-Ref formulas (D-016), and PIR is deferred.
+- The B-Ref formulas were checked against the glossary on 2026-11-29 and all matched (D-016). PIR is deferred.
 
 ## P3 — Uncertainty and wording
-- [ ] `betainc` / `betaincinv`, Jeffreys intervals, probability above a reference, attempts-to-confidence, delta-method TS% interval
-- [ ] Probability-to-wording bands (recorded as a D-entry)
+- [x] `betainc` / `betaincinv`, Jeffreys intervals, probability above a reference, attempts-to-confidence, delta-method TS% interval
+- [x] Probability-to-wording bands (recorded as a D-entry)
 
 **Done when:** closed-form identities and frozen vectors pass, the TS% interval is within the Monte Carlo tolerance, and attempts-to-confidence is monotone.
+→ **Status 2026-11-29:** done.
+- The incomplete beta passes its closed forms, the DLMF identities and 1,690 frozen mpmath values (within 1e-11).
+- Jeffreys intervals match the frozen values, and their exact coverage averages about 80 %, where the normal approximation falls to 59–75 %.
+- The TS% and eFG% delta intervals agree with a seeded Monte Carlo oracle: the SE within 1 %, the ends within 5 % of the width for lines of 10 or more attempts.
+- Attempts-to-confidence is monotone in the target, in the evidence and in makes, and once the target is reached it stays reached (D-021).
+- Wording bands: D-020.
+- Open: on tiny samples the flat prior is bold (D-023), which P4 and v0.2 address.
 
 ## P4 — Rules, roles, context questions
 - [ ] 9 rules in `rules.toml`; 5 declared roles in `roles.toml` with visibility levels and film checks; the `take` field; `elicit`

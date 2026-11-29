@@ -19,6 +19,11 @@ Parked during P2:
 - **League-specific coefficients**, such as KenPom's 0.475 × FTA for college possessions. Each would need a source and tests (D-017).
 - **Pace** (possessions per 40 or 48 minutes). It is not in SPEC F3, and possessions are already reported.
 
+Parked during P3:
+- **A two-sample comparison with the teammates**, P(player's rate > teammates' rate) with both posteriors, instead of a fixed reference (D-021). It matters when the teammates' sample is small.
+- **Intervals for per-40 rates** (a Poisson model with a Gamma posterior), which needs the incomplete gamma function.
+- **Finnish wording** for the bands, with the v0.2 EN+FI vocabulary.
+
 ## Considered and not planned
 
 | Idea | Why not (for now) |

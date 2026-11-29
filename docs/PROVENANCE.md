@@ -36,7 +36,7 @@ Read on 2026-11-28. Short references below point into these documents.
 | FIBA | FIBA Official Basketball Rules 2026, v1.0 (valid as of 1 October 2026) |
 | Stats Manual | NCAA 2026-27 Basketball Statisticians' Manual |
 | NBA glossary | NBA.com stats glossary, nba.com/stats/help/glossary (read 2026-11-28) |
-| B-Ref glossary | Basketball-Reference glossary, basketball-reference.com/about/glossary.html. Not read by tooling (no scraping); the formulas are transcribed and await the maintainer's check (D-016). |
+| B-Ref glossary | Basketball-Reference glossary, basketball-reference.com/about/glossary.html. Read once on 2026-11-29, at the maintainer's request, to check the formulas: one documentation page, no data collected (D-016). |
 | Kubatko et al. 2007 | Kubatko, J., Oliver, D., Pelton, K., & Rosenbaum, D. T. (2007). A starting point for analyzing basketball statistics. *Journal of Quantitative Analysis in Sports*, 3(3). doi:10.2202/1559-0410.1070 |
 | Wikipedia EFF | "Efficiency (basketball)", Wikipedia. A secondary source, used because no official glossary defines EFF (D-016). |
 
@@ -79,15 +79,21 @@ One row per item, filled in as items are implemented (P1–P4). Judgment calls b
 
 ## Methods
 
-| Method | Source |
-|---|---|
-| Jeffreys interval for a binomial proportion | Brown, L. D., Cai, T. T., & DasGupta, A. (2001). Interval estimation for a binomial proportion. *Statistical Science*, 16(2), 101–133. |
-| Regularized incomplete beta function (continued fraction) | NIST Digital Library of Mathematical Functions, §8.17. |
-| Probability-to-wording bands (inspiration only; the exact thresholds are our own, see `DECISIONS.md`) | Kent, S. (1964). Words of estimative probability. *Studies in Intelligence*. Mastrandrea, M. D. et al. (2010). Guidance note for lead authors of the IPCC Fifth Assessment Report on consistent treatment of uncertainties. |
+Status as in the metrics table: **verified** means read in the source during the session that implemented it.
+
+| Method | Source | Status | Notes |
+|---|---|---|---|
+| Regularized incomplete beta I_x(a, b) | NIST Digital Library of Mathematical Functions, §8.17: continued fraction 8.17.22, symmetry 8.17.4 | verified (2026-11-29), except the coefficients of 8.17.22 | The coefficients are checked numerically: the frozen mpmath values agree to about 1e-12 (`tests/data/beta_vectors.json`). |
+| Identities used as tests | DLMF 8.17.5 (binomial tail), 8.17.20 and 8.17.21 (recurrences in a and b) | verified (2026-11-29) | Beta(1/2, 1/2) is the arcsine distribution, which gives the closed form for the half-integer chain. |
+| Continued-fraction evaluation | Lentz, W. J. (1976). Generating Bessel functions in Mie scattering calculations using continued fractions. *Applied Optics*, 15(3), 668–671. Thompson, I. J., & Barnett, A. R. (1986). Coulomb and Bessel functions of complex arguments and order. *Journal of Computational Physics*, 64(2), 490–509. | standard method | Modified Lentz; no code ported from Numerical Recipes (D-006). |
+| Frozen reference values | mpmath 1.4.1 (Johansson et al.), 40 significant digits | generated | `tools/make_beta_vectors.py`; development dependency only. |
+| Jeffreys interval for a binomial proportion | Brown, L. D., Cai, T. T., & DasGupta, A. (2001). Interval estimation for a binomial proportion. *Statistical Science*, 16(2), 101–133. | not read in session | Includes the boundary rule: lower 0 at x = 0, upper 1 at x = n. Exact-coverage tests confirm the average coverage is close to 80 % (`tests/test_uncertainty.py`). |
+| Delta method (variance propagation) | Casella, G., & Berger, R. L. (2002). *Statistical Inference*, 2nd ed., §5.5.4. | standard method | Exact here, because TS% and eFG% are linear in the points (D-022). |
+| Probability-to-wording bands | Kent, S. (1964). Words of estimative probability. *Studies in Intelligence*. Mastrandrea, M. D. et al. (2010). Guidance note for lead authors of the IPCC Fifth Assessment Report on consistent treatment of uncertainties. | Kent verified (2026-11-29); the IPCC PDF refused automated download | The exact cut points are our own (D-020). Kent's table: almost certain 93 % ± about 6, probable 75 % ± about 12, chances about even 50 % ± about 10, probably not 30 % ± about 10, almost certainly not 7 % ± about 5. |
 
 ### Metrics
 
-Status: **verified** means the formula was read in the cited source on 2026-11-28; **to verify** means it is transcribed from the B-Ref glossary and awaits the maintainer's check against the page (D-016). Every metric also has a hand-computed test in `tests/test_metrics.py`.
+Status: **verified** means the formula was read in the cited source (NBA glossary on 2026-11-28, B-Ref glossary on 2026-11-29); **definitional** and **derived** mark the two metrics that no glossary defines (D-016). Every metric also has a hand-computed test in `tests/test_metrics.py`.
 
 | ID | Kind | Source | Status | Notes |
 |---|---|---|---|---|
@@ -97,19 +103,19 @@ Status: **verified** means the formula was read in the cited source on 2026-11-2
 | `ft_pct` | metric | NBA glossary: FT% = FTM / FTA | verified | |
 | `efg_pct` | metric | NBA glossary: eFG% = (FGM + 0.5 × 3PM) / FGA | verified | |
 | `ts_pct` | metric | NBA glossary: TS% = PTS / (2 × (FGA + 0.44 × FTA)) | verified | 0.44 in every league (D-017). |
-| `fg3a_rate` | metric | B-Ref glossary: 3PAr = 3PA / FGA | to verify | |
+| `fg3a_rate` | metric | 3PA / FGA, built like NBA glossary: FTA Rate = FTA / FGA | definitional | The B-Ref glossary has no 3PAr entry. |
 | `fta_rate` | metric | NBA glossary: FTA Rate = FTA / FGA | verified | |
-| `tov_pct` | metric | B-Ref glossary: TOV% = TOV / (FGA + 0.44 × FTA + TOV) | to verify | Stored as a fraction. |
+| `tov_pct` | metric | B-Ref glossary: TOV% = TOV / (FGA + 0.44 × FTA + TOV) | verified | Stored as a fraction. |
 | `ast_tov` | metric | NBA glossary: AST/TO, assists compared to turnovers | verified | The glossary gives no formula; the ratio is the definition. |
-| `*_per40` | metric | B-Ref glossary: per-36-minute rates, scaled to 40 minutes | to verify | 40 minutes is a FIBA or NCAA game. |
-| `game_score` | metric | B-Ref glossary: GmSc (John Hollinger) | to verify | Per game: totals / G, the mean of the per-game values because it is linear. |
+| `*_per40` | metric | B-Ref glossary: Per 36 Minutes (a statistic divided by minutes played, times 36), scaled to 40 | verified | 40 minutes is a FIBA or NCAA game. |
+| `game_score` | metric | B-Ref glossary: GmSc (John Hollinger) | verified | Per game: totals / G, the mean of the per-game values because it is linear. |
 | `eff` | metric | Wikipedia EFF; the EFF column of NBA and FIBA box scores | secondary | Per game, as `game_score` (D-016). |
-| `usg_pct` | metric | B-Ref glossary: USG% | to verify | |
-| `ast_pct` | metric | B-Ref glossary: AST% | to verify | Undefined when its estimate of teammates' field goals is not positive (D-019). |
+| `usg_pct` | metric | B-Ref glossary: USG% | verified | |
+| `ast_pct` | metric | B-Ref glossary: AST% | verified | Undefined when its estimate of teammates' field goals is not positive (D-019). |
 | `*_share` | metric | NBA glossary: on-court shares (%FGA, %PTS, %STL and others), estimated from minutes in the same way as B-Ref's USG% | verified concept | Weighted by minutes, a team averages exactly 20 % (tested). |
-| `poss` | metric | B-Ref glossary: Poss, the two-team estimate (0.4 × FTA, 1.07 × the offensive-rebound share); Kubatko et al. 2007 for possessions | to verify | Computed once from the pooled totals (D-018). |
-| `orb_pct` | metric | B-Ref glossary: ORB% | to verify | Team totals include TEAM-line rebounds (D-019). |
-| `drb_pct` | metric | B-Ref glossary: DRB% | to verify | As `orb_pct`. |
-| `stl_pct` | metric | B-Ref glossary: STL% | to verify | The two-team estimate gives Opp Poss = Poss. |
-| `blk_pct` | metric | B-Ref glossary: BLK%, opponent 2PA in the denominator | to verify | |
-| `*_per100` | metric | B-Ref glossary: Per 100 Possessions | to verify | |
+| `poss` | metric | B-Ref glossary: Poss, the two-team estimate (0.4 × FTA, 1.07 × the offensive-rebound share); Kubatko et al. 2007 for possessions | verified | Computed once from the pooled totals (D-018). |
+| `orb_pct` | metric | B-Ref glossary: ORB% | verified | Team totals include TEAM-line rebounds (D-019). |
+| `drb_pct` | metric | B-Ref glossary: DRB% | verified | As `orb_pct`. |
+| `stl_pct` | metric | B-Ref glossary: STL% | verified | The two-team estimate gives Opp Poss = Poss. |
+| `blk_pct` | metric | B-Ref glossary: BLK%, opponent 2PA in the denominator | verified | |
+| `*_per100` | metric | Built from the B-Ref glossary's Poss and its minute scaling MIN / (Tm MIN / 5), as in STL% | derived | The glossary does not define a general per-100 statistic. |
