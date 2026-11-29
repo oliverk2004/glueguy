@@ -31,3 +31,11 @@ _(Draft by Claude; rewrite in your own words.)_
 - **Pooling has more rules than "sum, then divide".** A column missing from one game must not be pooled over the other games, possessions must be estimated from the pooled totals, and a game without team totals has to drop out of the team-based metrics only. Linear ratings (Game Score, EFF) are the exception where averaging is exact, and one test shows both sides.
 - **Sources:** NBA.com's glossary gives official formulas for the shooting metrics. B-Ref's could not be read in the session, because of the no-scraping rule, so they wait for the maintainer's check. EFF and PIR have no official glossary entry.
 - **Process slip:** a stray `python3 -` line in a shell command hung the session until it was stopped. On Windows, call `.venv/Scripts/python` explicitly, as CLAUDE.md says.
+
+## P3 — Uncertainty and wording (2026-11-29)
+_(Draft by Claude; rewrite in your own words.)_
+- **The property test found a real effect I had not thought of.** I expected that more attempts at the same rate always raise the confidence. With the Jeffreys prior that is false on small samples: the posterior mean starts pulled toward 50 %, and as that pull fades the probability can dip by a point or two before it rises. The fix was a better definition ("reached and stays reached") and a hybrid search: exact values for the first 400 attempts, bisection after that.
+- **Test the test's metric too.** My first coverage test demanded a small *average absolute* deviation from 80 %. Discrete data make every interval's coverage oscillate, so the right check is the *average coverage*: about 80 % for Jeffreys against 59–75 % for the normal approximation on 5–20 attempts. That is Brown, Cai & DasGupta's point.
+- **Absolute tolerances fail at the edges.** The inverse incomplete beta needed a relative stopping rule for quantiles below 1e-15. Shapes in the hundreds leave about 12 good digits, because log B(a, b) subtracts large lgamma values.
+- **Honest limits are tests too.** 5/6 from three comes out "almost certain" above 35.7 % under a flat prior. A test now says so in plain words, so that nobody mistakes the wording for a safeguard (D-023).
+- **Tooling:** a Python heredoc whose string replacement failed left the file untouched, by design: everything was written at the end. The Edit tool is safer for multi-line code changes.

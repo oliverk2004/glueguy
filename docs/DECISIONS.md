@@ -68,6 +68,7 @@ SPEC F2 lists the core identities. P1 adds checks that follow exactly from the s
 - The other formulas (3PAr, TOV%, USG%, AST%, ORB%, DRB%, STL%, BLK%, possessions, per 100, Game Score) are cited from the Basketball-Reference glossary. This repository does not scrape Basketball-Reference, and the tooling was also kept from reading its glossary page, so the formulas are transcribed and marked "to verify" in `PROVENANCE.md`. The maintainer checks the coefficients (0.44, 0.4 and 1.07) against the page.
 - EFF has no official glossary entry. It uses the definition printed as EFF in NBA and FIBA box scores, with a secondary source, and is marked as such.
 - **PIR is deferred.** It needs fouls drawn and shots rejected, which most box scores and the input schema lack. Only secondary sources define it, and they disagree on one term. SPEC F3 is amended to match.
+- **Update 2026-11-29:** at the maintainer's request, the B-Ref glossary page was read once. Every transcribed coefficient matched: 0.44, 0.4 and 1.07, the minute scaling and the Game Score weights. The glossary has no 3PAr entry and no general per-100 statistic, so those two are marked as definitional and derived.
 
 ## D-017: The same coefficients in every league (2026-11-28)
 TS%, TOV% and USG% use 0.44 × FTA in every league, and possessions use B-Ref's two-team estimate (0.4 × FTA, 1.07 × the offensive-rebound share) in the NBA, NCAA and FIBA alike. KenPom's 0.475 for college possessions is not used in v0.1. One documented formula keeps a player's numbers comparable across leagues; league-specific coefficients would need their own sources and tests (parked in `IDEAS.md`).
@@ -85,3 +86,33 @@ TS%, TOV% and USG% use 0.44 × FTA in every league, and possessions use B-Ref's 
 - AST% has no meaningful value when its estimate of teammates' field goals while on the court is not positive. That happens with few minutes and many own field goals, as the bounds property test found. It is reported as undefined, not as a negative percentage.
 - The rest of the team is the team totals minus the player and minus the TEAM line, game by game. It is computed for line metrics (shooting, ball handling, per 40) but not for shares or ratings, which have no meaning for a group of teammates.
 - Team totals are used as given, so TEAM-line rebounds count in the ORB% and DRB% denominators: they are rebounds the team collected.
+
+## D-020: Probability-to-wording bands (2026-11-29)
+Seven fixed bands for the probability that a claim is true:
+
+| Probability | Words |
+|---|---|
+| 0.99 or more | almost certain |
+| 0.90 to 0.99 | very likely |
+| 2/3 to 0.90 | likely |
+| between 1/3 and 2/3 | about as likely as not |
+| 0.10 to 1/3 | unlikely |
+| 0.01 to 0.10 | very unlikely |
+| 0.01 or less | almost certainly not |
+
+- The cut points follow the IPCC AR5 likelihood scale (99, 90, 66, 33, 10 and 1 %), with 66 % read as 2/3 so that the scale is symmetric: p and 1 − p always get mirrored words.
+- The phrases at the extremes are Kent's (1964). His "almost certain" spans 87 to 99 %, but here it starts at 99 %, because the phrase should mean what it says.
+- The bands apply in both directions. Strong evidence is not hedged: 160/180 free throws against a 75 % reference is "almost certain". Weak evidence gets "about as likely as not".
+
+## D-021: Comparing with the rest of the team (2026-11-29)
+- The reference is the teammates' pooled value, treated as a fixed number, so the claim is "above 35.7 %", a stated value, not "better than the teammates" in a two-sample sense. Teammates usually have several times the player's attempts; a two-sample version is parked in `IDEAS.md`.
+- The comparison uses the games with team totals, the same games as the reference.
+- **Attempts to confidence** is the number of further attempts, at the player's current rate, before the claim is at least likely (2/3) and stays so. "Stays" matters: on small samples the exact posterior probability can dip as attempts are added, by up to about 1.5 percentage points, because the prior's pull toward 50 % fades. The first 400 values are therefore computed one by one, and bisection is used only beyond them, where the probability only rises. The search stops at 10,000 attempts.
+
+## D-022: Delta-method intervals for TS% and eFG% (2026-11-29)
+- The points are a sum over independent attempt types: 2P worth 2, 3P worth 3 and FT worth 1 for TS%; 2P worth 1 and 3P worth 1.5 for eFG%. Each type's rate in the variance is its Jeffreys posterior mean, so a 2-for-2 line still has spread. The attempts are fixed, which makes TS% linear in the points and the variance exact for this model.
+- A seeded Monte Carlo simulation of the same model is the test oracle. The standard error must match the simulated spread within 1 %, and for lines of at least 10 attempts the interval's ends must lie within 5 % of its width of the simulated 10th and 90th percentiles.
+- On smaller lines the normal approximation is coarse (up to 18 % of the width on 3 attempts). Those lines are what P4's small-sample rule flags.
+
+## D-023: What P3 does not protect against (2026-11-29)
+The Jeffreys prior is nearly flat: it does not know that a true 45 % three-point shooter is rare. So 5/6 from three against a 35.7 % reference comes out "almost certain", even though the 80 % interval (58 to 95 %) shows how little six attempts say. P3 reports both numbers and does not pretend otherwise. The safeguards come later: the small-sample rule and the linter's ban on certainty words while it is active (P4 and P5), and the empirical-Bayes priors of v0.2. A test records this behaviour, so nobody mistakes the wording for a safeguard.
