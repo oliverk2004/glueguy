@@ -44,6 +44,8 @@ class MetricSpec:
     source: str
     fn: Callable[[Reader], float] = field(compare=False, repr=False)
     rest: bool = False  # also computed for the rest of the team
+    binomial: tuple[str, str] | None = None  # (made, attempts): a Jeffreys interval (P3)
+    points: str | None = None  # "ts" or "efg": a delta-method interval (P3)
 
     @property
     def scope(self) -> str:
@@ -70,25 +72,26 @@ def _add(*args, **kwargs) -> None:
 
 _add("fg_pct", "Field-goal percentage", "shooting", PCT, 1, ("p.fgm", "p.fga"),
      "FGM / FGA", "NBA.com glossary: FG%",
-     lambda v: v("p.fgm") / v("p.fga"), rest=True)  # fmt: skip
+     lambda v: v("p.fgm") / v("p.fga"), rest=True, binomial=("fgm", "fga"))  # fmt: skip
 _add("fg2_pct", "Two-point percentage", "shooting", PCT, 1, ("p.fg2m", "p.fg2a"),
      "2PM / 2PA, with 2PM = FGM - 3PM and 2PA = FGA - 3PA", "NBA.com glossary: 2FG%",
-     lambda v: v("p.fg2m") / v("p.fg2a"), rest=True)  # fmt: skip
+     lambda v: v("p.fg2m") / v("p.fg2a"), rest=True, binomial=("fg2m", "fg2a"))  # fmt: skip
 _add("fg3_pct", "Three-point percentage", "shooting", PCT, 1, ("p.fg3m", "p.fg3a"),
      "3PM / 3PA", "NBA.com glossary: 3P%",
-     lambda v: v("p.fg3m") / v("p.fg3a"), rest=True)  # fmt: skip
+     lambda v: v("p.fg3m") / v("p.fg3a"), rest=True, binomial=("fg3m", "fg3a"))  # fmt: skip
 _add("ft_pct", "Free-throw percentage", "shooting", PCT, 1, ("p.ftm", "p.fta"),
      "FTM / FTA", "NBA.com glossary: FT%",
-     lambda v: v("p.ftm") / v("p.fta"), rest=True)  # fmt: skip
+     lambda v: v("p.ftm") / v("p.fta"), rest=True, binomial=("ftm", "fta"))  # fmt: skip
 _add("efg_pct", "Effective field-goal percentage", "shooting", PCT, 1,
      ("p.fgm", "p.fg3m", "p.fga"), "(FGM + 0.5 * 3PM) / FGA", "NBA.com glossary: eFG%",
-     lambda v: (v("p.fgm") + 0.5 * v("p.fg3m")) / v("p.fga"), rest=True)  # fmt: skip
+     lambda v: (v("p.fgm") + 0.5 * v("p.fg3m")) / v("p.fga"), rest=True, points="efg")  # fmt: skip
 _add("ts_pct", "True shooting percentage", "shooting", PCT, 1, ("p.pts", "p.fga", "p.fta"),
      "PTS / (2 * (FGA + 0.44 * FTA))", "NBA.com glossary: TS%",
-     lambda v: v("p.pts") / (2 * (v("p.fga") + 0.44 * v("p.fta"))), rest=True)  # fmt: skip
+     lambda v: v("p.pts") / (2 * (v("p.fga") + 0.44 * v("p.fta"))), rest=True,
+     points="ts")  # fmt: skip
 _add("fg3a_rate", "Three-point attempt rate (3PAr)", "shooting", PCT, 1, ("p.fg3a", "p.fga"),
-     "3PA / FGA", "Basketball-Reference glossary: 3PAr",
-     lambda v: v("p.fg3a") / v("p.fga"), rest=True)  # fmt: skip
+     "3PA / FGA", "Definition: share of FGA from three, as NBA.com's FTA Rate (FTA / FGA)",
+     lambda v: v("p.fg3a") / v("p.fga"), rest=True, binomial=("fg3a", "fga"))  # fmt: skip
 _add("fta_rate", "Free-throw attempt rate (FTr)", "shooting", PCT, 1, ("p.fta", "p.fga"),
      "FTA / FGA", "NBA.com glossary: FTA Rate",
      lambda v: v("p.fta") / v("p.fga"), rest=True)  # fmt: skip
@@ -246,7 +249,8 @@ for _stat in PER100_STATS:
     _add(f"{_stat}_per100", f"{DISPLAY[_stat]} per 100 possessions", "per100", PER100, 1,
          (f"p.{_stat}", "p.min", "t.min", *POSS_TOKENS),
          f"{DISPLAY[_stat]} * 100 / (Poss * MIN / (Tm MIN / 5))",
-         "Basketball-Reference glossary: Per 100 Possessions", _per100(_stat))  # fmt: skip
+         "Built from Basketball-Reference's Poss and minute scaling (as in its STL%)",
+         _per100(_stat))  # fmt: skip
 
 METRICS: dict[str, MetricSpec] = {spec.id: spec for spec in SPECS}
 

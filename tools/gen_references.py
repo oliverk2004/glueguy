@@ -19,6 +19,8 @@ sys.path.insert(0, str(ROOT / "skills" / "role-player-analyst" / "scripts"))
 
 from glueguy.metrics import GROUPS, METRICS  # noqa: E402
 from glueguy.report import describe_needs  # noqa: E402
+from glueguy.uncertainty import LEVEL  # noqa: E402
+from glueguy.wording import TABLE  # noqa: E402
 
 UNITS = {
     "pct": "%",
@@ -74,17 +76,46 @@ def render() -> str:
         "with the reason; a metric whose formula has no value for the input (a zero denominator) "
         "has `value: null` and says why.",
     ]
+    level = f"{round(100 * LEVEL)} %"
     for group, title in GROUPS.items():
-        lines += ["", f"## {title}", "", "| ID | Metric | Formula | Needs | Unit | Source |"]
-        lines.append("|---|---|---|---|---|---|")
+        lines += ["", f"## {title}", ""]
+        lines.append("| ID | Metric | Formula | Needs | Unit | Interval | Source |")
+        lines.append("|---|---|---|---|---|---|---|")
         for spec in specs:
             if spec.group != group:
                 continue
             rest = " (also rest of team)" if spec.rest else ""
+            interval = (
+                f"Jeffreys {level}"
+                if spec.binomial
+                else f"delta {level}"
+                if spec.points
+                else "none"
+            )
             lines.append(
                 f"| `{spec.id}` | {spec.label}{rest} | `{spec.formula}` | "
-                f"{describe_needs(spec.requires)} | {UNITS[spec.unit]} | {spec.source} |"
+                f"{describe_needs(spec.requires)} | {UNITS[spec.unit]} | {interval} | "
+                f"{spec.source} |"
             )
+    lines += [
+        "",
+        "## Uncertainty and wording",
+        "",
+        f"Every interval is an {level} interval, and analysis.json carries the level with it. "
+        "Shooting percentages use the Jeffreys interval: the equal-tailed quantiles of "
+        "Beta(made + 1/2, misses + 1/2), with the lower limit 0 when nothing is made and the "
+        "upper limit 1 when everything is. TS% and eFG% use the delta method: the variance of "
+        "the points, from each attempt type's Jeffreys-mean rate, divided by the attempts.",
+        "",
+        "Against the rest of the team, `vs_rest` gives the probability that the player's true "
+        "value is above the teammates' value, which is treated as a fixed number, and that "
+        "probability in words. For a single rate, `more` gives the attempts at the current "
+        "rate before the claim is likely (2/3) and stays so.",
+        "",
+        "| Probability that a claim is true | Words |",
+        "|---|---|",
+    ]
+    lines += [f"| {span} | {words} |" for words, span in TABLE]
     return "\n".join(lines) + "\n"
 
 

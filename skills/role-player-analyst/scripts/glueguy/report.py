@@ -1,14 +1,16 @@
 """The analysis document (analysis.json) and the `explain` text.
 
-P2 fills in the validation summary, the pooled totals and the metrics. Later phases
-add intervals (P3), rules and roles (P4) and the receipt (P5). Every number in the
-document is computed here; the narrative will only refer to them.
+P2 fills in the validation summary, the pooled totals and the metrics; P3 adds 80 %
+intervals and the comparison with the rest of the team. Later phases add rules and roles
+(P4) and the receipt (P5). Every number in the document is computed here; the narrative
+will only refer to them.
 """
 
 from __future__ import annotations
 
 from glueguy import __version__
 from glueguy.aggregate import pool_box
+from glueguy.inference import uncertainty
 from glueguy.leagues import get_league
 from glueguy.metrics import GROUPS, METRICS, PCT, MetricOutput, Result, compute, token_label
 from glueguy.schema import BoxScore
@@ -59,6 +61,7 @@ def build_analysis(box: BoxScore, report: Report, source: str, *, accepted: bool
             unavailable[metric_id] = reason
         else:
             metrics[metric_id] = _metric_dict(output)
+            metrics[metric_id].update(uncertainty(output, pooled))
     totals = {}
     lines = {"player": ("player", "p"), "team": ("team", "t"), "rest": ("team", "r")}
     lines["opponent"] = ("opponent", "o")
@@ -132,7 +135,8 @@ def explain_text(metric_id: str, box: BoxScore | None = None, report: Report | N
     if box is None or report is None:
         return "\n".join(lines)
     league = get_league(report.league) if report.league else None
-    output = compute(pool_box(box, league))[metric_id]
+    pooled = pool_box(box, league)
+    output = compute(pooled)[metric_id]
     for result, rest in ((output.player, False), (output.rest, True)):
         if result is None:
             continue
@@ -143,7 +147,34 @@ def explain_text(metric_id: str, box: BoxScore | None = None, report: Report | N
             continue
         lines.append(f"{who} inputs ({games}): {_inputs_text(result, rest)}")
         lines.append(f"{who} value: {format_value(result.value, spec.unit, spec.decimals)}")
+    lines.extend(_uncertainty_lines(spec.unit, spec.decimals, uncertainty(output, pooled)))
     return "\n".join(lines)
+
+
+def _uncertainty_lines(unit: str, decimals: int, found: dict) -> list[str]:
+    lines = []
+    if "interval" in found:
+        interval = found["interval"]
+        low = format_value(interval["lo"], unit, decimals)
+        high = format_value(interval["hi"], unit, decimals)
+        level = round(100 * interval["level"])
+        lines.append(f"{level} % interval ({interval['method']}): {low} to {high}")
+    if "vs_rest" in found:
+        vs = found["vs_rest"]
+        reference = format_value(vs["reference"], unit, decimals)
+        lines.append(
+            f"vs rest of team ({reference}): P(above) = {vs['prob_above']:.3f}, {vs['wep']}"
+        )
+        more = vs.get("more")
+        if more and more["attempts"] is not None:
+            rate = format_value(more["rate"], unit, decimals)
+            lines.append(
+                f"attempts at the current rate ({rate}) before it is and stays likely "
+                f"{more['direction']}: {more['attempts']}"
+            )
+        elif more:
+            lines.append(f"attempts to confidence: none ({more['reason']})")
+    return lines
 
 
 def list_text() -> str:
