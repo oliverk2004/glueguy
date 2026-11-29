@@ -53,6 +53,17 @@ def build_parser() -> argparse.ArgumentParser:
     analyze.add_argument(
         "--accept", action="store_true", help="analyse even if validation fails (recorded)"
     )
+    analyze.add_argument(
+        "--role", help="declared role: creator, spacer, connector, interior, defensive_specialist"
+    )
+    analyze.add_argument("--take", help="a claim about the player to check, in quotes")
+    analyze.add_argument(
+        "--external",
+        action="append",
+        default=[],
+        metavar="NAME=VALUE",
+        help="a rating from elsewhere, e.g. ortg=131 (interpreted, never recomputed)",
+    )
 
     explain = commands.add_parser("explain", help="show a metric's formula, inputs and source")
     explain.add_argument("metric", nargs="?", help="a metric id; leave out to list them")
@@ -106,6 +117,19 @@ def _validate(args: argparse.Namespace) -> int:
     return EXIT_OK if report.valid else EXIT_INVALID
 
 
+def _parse_external(items: list[str]) -> dict[str, float]:
+    out = {}
+    for item in items:
+        name, sep, value = item.partition("=")
+        try:
+            out[name.strip().lower()] = float(value)
+        except ValueError:
+            raise ValueError(f"--external needs NAME=NUMBER, got {item!r}") from None
+        if not sep or not name.strip():
+            raise ValueError(f"--external needs NAME=NUMBER, got {item!r}")
+    return out
+
+
 def _analyze(args: argparse.Namespace) -> int:
     loaded = _load(args.file, args.league)
     if loaded is None:
@@ -114,7 +138,20 @@ def _analyze(args: argparse.Namespace) -> int:
     if box is None or (not report.valid and not args.accept):
         print(render_text(report, args.file), file=sys.stderr)
         return EXIT_INVALID
-    analysis = build_analysis(box, report, args.file, accepted=args.accept)
+    try:
+        external = _parse_external(args.external)
+    except ValueError as exc:
+        print(f"analyze.py: {exc}", file=sys.stderr)
+        return EXIT_UNREADABLE
+    analysis = build_analysis(
+        box,
+        report,
+        args.file,
+        accepted=args.accept,
+        role=args.role,
+        take=args.take,
+        external=external,
+    )
     text = json.dumps(analysis, indent=2) + "\n"
     if args.output:
         args.output.write_text(text, encoding="utf-8")

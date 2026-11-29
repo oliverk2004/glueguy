@@ -61,3 +61,15 @@ def test_documented_examples_validate():
 def test_input_template_is_valid():
     report = validate_path(SKILL / "assets" / "input-template.csv", league="nba")
     assert report.findings == []
+
+
+def test_rules_reference_is_fresh():
+    committed = (SKILL / "references" / "rules.md").read_text(encoding="utf-8")
+    assert committed == gen_references.render_rules(), "run: python tools/gen_references.py"
+
+
+def test_every_rule_and_role_is_in_provenance():
+    from glueguy.rules import all_roles, all_rules
+
+    for name in [*all_rules(), *all_roles()]:
+        assert f"`{name}`" in PROVENANCE, name

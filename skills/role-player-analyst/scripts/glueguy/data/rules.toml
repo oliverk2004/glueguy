@@ -1,0 +1,109 @@
+# Interpretation rules (SPEC F5). Each rule has a structured condition (no eval), an
+# interpretation, film checks, context questions and sources (docs/PROVENANCE.md).
+# Thresholds are judgment calls recorded in docs/DECISIONS.md (D-024).
+# status: "draft" until the maintainer has approved the texts (ROADMAP P4).
+
+[topics]
+# Keywords that mark what a take (a claim in free text) is about, matched case-insensitively.
+# A keyword ending in * matches the start of a word; others match whole words or phrases.
+# English and Finnish.
+defense = ["defen*", "stopper", "lockdown", "puolust*"]
+shooting = ["shoot*", "three*", "3p*", "jump shot*", "kolmo*", "heit*", "laukoj*"]
+efficiency = ["efficien*", "ts%", "true shooting", "tehok*"]
+rating = ["per", "eff", "pir", "game score", "gmsc", "valuation", "ortg", "drtg", "rating*", "indeksi*"]
+plus_minus = ["+/-", "plus-minus", "plus minus", "plus/minus", "plusmiinus",
+              "+0*", "+1*", "+2*", "+3*", "+4*", "+5*", "+6*", "+7*", "+8*", "+9*", "-0*", "-1*", "-2*", "-3*", "-4*", "-5*", "-6*", "-7*", "-8*", "-9*"]
+average = ["averag*", "mean", "keskiarvo*", "keskimäärin"]
+extrapolation = ["per 36", "per 40", "if he played", "if she played", "more minutes", "bigger role",
+                 "starter minutes", "isompi rooli", "isommassa roolissa", "enemmän minuutteja",
+                 "jos hän pelaisi"]
+
+[small_sample_rate]
+severity = "high"
+status = "draft"
+condition = { kind = "interval_wider_than", width = 0.20 }
+metrics = ["fg_pct", "fg2_pct", "fg3_pct", "ft_pct", "fg3a_rate"]
+interpretation = "This rate rests on few attempts: its 80 % interval is wider than 20 percentage points, so it cannot separate a good shooter from an average one. Say the interval with the number, and do not call the player a shooter, elite or poor, on this sample."
+film_checks = ["Shot quality: were the makes open catch-and-shoot looks or contested, late-clock shots?", "Is the shot diet (spot-ups, corners, pull-ups) the one the role will keep giving him?"]
+questions = ["Are these all the games he played this season, or a hot or cold stretch?"]
+sources = ["Jeffreys interval: Brown, Cai & DasGupta (2001)", "D-006, D-023"]
+
+[small_minutes_extrapolation]
+severity = "high"
+status = "draft"
+condition = { kind = "minutes_per_game_below", minutes = 12.0 }
+metrics = ["pts_per40", "reb_per40", "orb_per40", "drb_per40", "ast_per40", "stl_per40", "blk_per40", "tov_per40", "pf_per40", "fga_per40", "fg3a_per40", "fta_per40"]
+interpretation = "Per-40 numbers here are scaled up from short stints. A few minutes a game are often played against bench units or in garbage time, and a rate built on them rarely holds at starter minutes."
+film_checks = ["Who was on the floor against him: starters or the end of the bench?", "Were the minutes in close games or in garbage time?"]
+questions = ["Were these minutes in competitive moments or after the game was decided?"]
+sources = ["Per 36 Minutes, Basketball-Reference glossary (a rate scaled from minutes played)", "Kubatko et al. (2007): per-minute rates and their sampling variance"]
+
+[ortg_low_usage]
+severity = "medium"
+status = "draft"
+condition = { kind = "external_with_low_usage", external = ["ortg", "off_rtg", "offensive_rating"], usage_below = 0.16 }
+metrics = ["usg_pct"]
+interpretation = "Individual offensive rating rises when a player uses few possessions and only takes what is open. A high ORtg on low usage says he was efficient with a small share, not that he would stay efficient with a larger one."
+film_checks = ["Does he create shots himself, or finish what others create?", "Does the defense leave him open on purpose?"]
+questions = ["Is the ORtg from Basketball-Reference (individual) or NBA.com (team rating while on the floor)?"]
+sources = ["Oliver, D. (2004). Basketball on Paper: individual offensive rating and the usage-efficiency trade-off", "Basketball-Reference glossary: ORtg"]
+
+[composite_volume_bias]
+severity = "medium"
+status = "draft"
+condition = { kind = "composite_cited", external = ["per", "eff", "pir", "game_score", "gmsc", "valuation"], topics = ["rating"] }
+metrics = ["game_score", "eff"]
+interpretation = "PER, EFF, PIR and Game Score add up box-score events, so they reward volume: more shots and more touches raise them even at average efficiency. A role player with few touches scores low by construction."
+film_checks = ["What does he do that adds no box-score event: screens, spacing, communication, help defense?"]
+questions = ["What is his role: does the team run plays for him?"]
+sources = ["Berri, D. J., Schmidt, M. B., & Brook, S. L. (2006). The Wages of Wins", "Basketball-Reference glossary: GmSc"]
+
+[steals_blocks_as_defense]
+severity = "high"
+status = "draft"
+condition = { kind = "topic_or_role", topics = ["defense"], roles = ["defensive_specialist"] }
+metrics = ["stl_pct", "blk_pct", "stl_per40", "blk_per40", "stl_share", "blk_share"]
+interpretation = "Steals and blocks count events, not defense. Positioning, rotations, contests that alter a shot without touching it and the shots an opponent never takes leave no box-score trace, and gambling for steals can make a defense worse."
+film_checks = ["Is he in the right help position, and does he rotate on time?", "How often does his man score or get to the rim?", "Does he contest without fouling, and does he finish possessions with a rebound?"]
+questions = ["What does the coaching staff ask of him on defense?"]
+sources = ["NCAA Basketball Statisticians' Manual, Sec. 6 and 7: steals and blocks are credited events", "Kubatko et al. (2007): the limits of individual defensive box-score statistics"]
+
+[plus_minus_noise]
+severity = "medium"
+status = "draft"
+condition = { kind = "plus_minus_few_games", games_below = 10, topics = ["plus_minus"] }
+metrics = []
+interpretation = "Plus-minus counts the score while he is on the floor, so it mixes his play with that of his four teammates and five opponents. Over a few games it is mostly noise."
+film_checks = ["Which lineups was he in, and against whom?"]
+questions = ["Did he share the floor mostly with starters or with the bench?"]
+sources = ["NBA.com stats glossary: +/- (the point differential while on the floor)", "Rosenbaum, D. T. (2004). Measuring how NBA players help their teams win"]
+
+[average_of_percentages]
+severity = "high"
+status = "draft"
+condition = { kind = "averaged_percentages", gap = 0.01, topics = ["average"] }
+metrics = ["fg_pct", "fg3_pct", "ft_pct", "ts_pct"]
+interpretation = "Percentages are not averaged over games: a 1-for-1 night and a 2-for-10 night are 3 of 11 (27 %), not the 60 % their average suggests. Use the pooled value."
+film_checks = []
+questions = []
+sources = ["D-018 (pooling); NBA.com stats glossary: FG% = FGM / FGA"]
+
+[linear_role_scaling]
+severity = "medium"
+status = "draft"
+condition = { kind = "topic", topics = ["extrapolation"] }
+metrics = ["usg_pct", "pts_per40"]
+interpretation = "A bigger role does not scale a player's numbers linearly: more usage usually means harder shots and lower efficiency, and how much is contested in the research. Treat any \"in a bigger role\" projection as a question, not a number."
+film_checks = ["Can he create a good shot against a set defense, or are his shots created for him?"]
+questions = ["Is a bigger role actually on the table, and what would it ask of him?"]
+sources = ["Oliver, D. (2004). Basketball on Paper: skill curves", "Goldman, M., & Rao, J. M. (2011). Allocative and dynamic efficiency in NBA decision making"]
+
+[rating_name_collision]
+severity = "high"
+status = "draft"
+condition = { kind = "external_named", external = ["ortg", "drtg", "off_rtg", "def_rtg", "offrtg", "defrtg"] }
+metrics = []
+interpretation = "Two different statistics share the name: NBA.com's OFFRTG is the team's points per 100 possessions while the player is on the floor, Basketball-Reference's ORtg is the player's own points produced per 100 possessions used. Ask which one before interpreting it."
+film_checks = []
+questions = ["Where is the rating from: NBA.com (on-court team rating) or Basketball-Reference (individual)?"]
+sources = ["NBA.com stats glossary: OffRtg = 100 * Points / POSS", "Basketball-Reference glossary: ORtg (Oliver's individual rating)"]

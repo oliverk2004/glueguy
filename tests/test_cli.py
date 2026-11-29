@@ -126,3 +126,22 @@ def test_explain(capsys):
     assert "player inputs (1 game(s)): PTS = 11, FGA = 9, FTA = 2" in out
     assert "player value: 0.5567 (55.7 %)" in out
     assert main(["explain", "no_such_metric"]) == EXIT_UNREADABLE
+
+
+def test_analyze_with_role_take_and_external(capsys):
+    args = ["analyze", str(DATA / "nba_api_style.csv"), "--role", "spacer",
+            "--take", "Bad defender, only a 40% shooter", "--external", "ortg=131"]  # fmt: skip
+    assert main(args) == EXIT_OK
+    analysis = json.loads(capsys.readouterr().out)
+    fired = {flag["rule"] for flag in analysis["flags"]}
+    assert {"small_sample_rate", "steals_blocks_as_defense", "rating_name_collision"} <= fired
+    assert analysis["role"]["role"] == "spacer"
+    assert analysis["take"]["allowed_verdicts"] == [
+        "can't tell from a box score",
+        "misleading frame",
+    ]
+    assert 0 < len(analysis["elicit"]) <= 3
+    assert analysis["external"] == {"ortg": 131.0}
+    assert (
+        main(["analyze", str(DATA / "nba_api_style.csv"), "--external", "ortg"]) == EXIT_UNREADABLE
+    )

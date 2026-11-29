@@ -119,3 +119,24 @@ Status: **verified** means the formula was read in the cited source (NBA glossar
 | `stl_pct` | metric | B-Ref glossary: STL% | verified | The two-team estimate gives Opp Poss = Poss. |
 | `blk_pct` | metric | B-Ref glossary: BLK%, opponent 2PA in the denominator | verified | |
 | `*_per100` | metric | Built from the B-Ref glossary's Poss and its minute scaling MIN / (Tm MIN / 5), as in STL% | derived | The glossary does not define a general per-100 statistic. |
+
+### Rules and roles
+
+The rule and role texts are drafts until the maintainer approves them (ROADMAP P4). Thresholds: D-024 and D-025. The sources below were not read in the session unless marked.
+
+| ID | Kind | Source | Notes |
+|---|---|---|---|
+| `small_sample_rate` | rule | Jeffreys interval (Brown, Cai & DasGupta 2001); D-006, D-023 | Fires on a computed 80 % interval wider than 20 points. |
+| `small_minutes_extrapolation` | rule | B-Ref glossary: Per 36 Minutes (verified); Kubatko et al. (2007) | Fires under 12 minutes a game. |
+| `ortg_low_usage` | rule | Oliver, D. (2004). *Basketball on Paper*; B-Ref glossary: ORtg | Fires on a given ORtg with usage under 16 %. |
+| `composite_volume_bias` | rule | Berri, D. J., Schmidt, M. B., & Brook, S. L. (2006). *The Wages of Wins*; B-Ref glossary: GmSc (verified) | Fires on a cited composite rating. |
+| `steals_blocks_as_defense` | rule | NCAA Statisticians' Manual, Sec. 6 and 7 (verified); Kubatko et al. (2007) | Fires on a defensive take or the defensive specialist role. |
+| `plus_minus_noise` | rule | NBA glossary: +/- (verified); Rosenbaum, D. T. (2004). Measuring how NBA players help their teams win. 82games.com | Fires on a plus-minus take over fewer than 10 games. |
+| `average_of_percentages` | rule | D-018; NBA glossary: FG% (verified) | Fires when supplied game percentages average 1 point away from the pooled value. |
+| `linear_role_scaling` | rule | Oliver (2004): skill curves; Goldman, M., & Rao, J. M. (2011). Allocative and dynamic efficiency in NBA decision making. MIT Sloan Sports Analytics Conference | Fires on an extrapolating take. |
+| `rating_name_collision` | rule | NBA glossary: OffRtg = 100 × Points / POSS (verified); B-Ref glossary: ORtg | Fires on any given ORtg or DRtg. |
+| `creator` | role | Signals from USG%, AST and FTA shares (B-Ref glossary, verified) | Role definitions: maintainer's expertise (D-007). |
+| `spacer` | role | 3PA share, 3PAr, 3P% | As above. |
+| `connector` | role | AST share, USG%, TOV% | As above. |
+| `interior` | role | REB share, 2P%, 3PAr, FTr | As above. |
+| `defensive_specialist` | role | STL and BLK shares; visibility per the Stats Manual definitions | As above. |
