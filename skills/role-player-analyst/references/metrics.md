@@ -20,84 +20,100 @@ A metric without the data it needs is listed under `unavailable` in analysis.jso
 
 ## Shooting
 
-| ID | Metric | Formula | Needs | Unit | Source |
-|---|---|---|---|---|---|
-| `fg_pct` | Field-goal percentage (also rest of team) | `FGM / FGA` | player FGM, FGA | % | NBA.com glossary: FG% |
-| `fg2_pct` | Two-point percentage (also rest of team) | `2PM / 2PA, with 2PM = FGM - 3PM and 2PA = FGA - 3PA` | player 2PM, 2PA | % | NBA.com glossary: 2FG% |
-| `fg3_pct` | Three-point percentage (also rest of team) | `3PM / 3PA` | player 3PM, 3PA | % | NBA.com glossary: 3P% |
-| `ft_pct` | Free-throw percentage (also rest of team) | `FTM / FTA` | player FTM, FTA | % | NBA.com glossary: FT% |
-| `efg_pct` | Effective field-goal percentage (also rest of team) | `(FGM + 0.5 * 3PM) / FGA` | player FGM, 3PM, FGA | % | NBA.com glossary: eFG% |
-| `ts_pct` | True shooting percentage (also rest of team) | `PTS / (2 * (FGA + 0.44 * FTA))` | player PTS, FGA, FTA | % | NBA.com glossary: TS% |
-| `fg3a_rate` | Three-point attempt rate (3PAr) (also rest of team) | `3PA / FGA` | player 3PA, FGA | % | Basketball-Reference glossary: 3PAr |
-| `fta_rate` | Free-throw attempt rate (FTr) (also rest of team) | `FTA / FGA` | player FTA, FGA | % | NBA.com glossary: FTA Rate |
+| ID | Metric | Formula | Needs | Unit | Interval | Source |
+|---|---|---|---|---|---|---|
+| `fg_pct` | Field-goal percentage (also rest of team) | `FGM / FGA` | player FGM, FGA | % | Jeffreys 80 % | NBA.com glossary: FG% |
+| `fg2_pct` | Two-point percentage (also rest of team) | `2PM / 2PA, with 2PM = FGM - 3PM and 2PA = FGA - 3PA` | player 2PM, 2PA | % | Jeffreys 80 % | NBA.com glossary: 2FG% |
+| `fg3_pct` | Three-point percentage (also rest of team) | `3PM / 3PA` | player 3PM, 3PA | % | Jeffreys 80 % | NBA.com glossary: 3P% |
+| `ft_pct` | Free-throw percentage (also rest of team) | `FTM / FTA` | player FTM, FTA | % | Jeffreys 80 % | NBA.com glossary: FT% |
+| `efg_pct` | Effective field-goal percentage (also rest of team) | `(FGM + 0.5 * 3PM) / FGA` | player FGM, 3PM, FGA | % | delta 80 % | NBA.com glossary: eFG% |
+| `ts_pct` | True shooting percentage (also rest of team) | `PTS / (2 * (FGA + 0.44 * FTA))` | player PTS, FGA, FTA | % | delta 80 % | NBA.com glossary: TS% |
+| `fg3a_rate` | Three-point attempt rate (3PAr) (also rest of team) | `3PA / FGA` | player 3PA, FGA | % | Jeffreys 80 % | Definition: share of FGA from three, as NBA.com's FTA Rate (FTA / FGA) |
+| `fta_rate` | Free-throw attempt rate (FTr) (also rest of team) | `FTA / FGA` | player FTA, FGA | % | none | NBA.com glossary: FTA Rate |
 
 ## Ball handling
 
-| ID | Metric | Formula | Needs | Unit | Source |
-|---|---|---|---|---|---|
-| `tov_pct` | Turnover percentage (also rest of team) | `TOV / (FGA + 0.44 * FTA + TOV)` | player TOV, FGA, FTA | % | Basketball-Reference glossary: TOV% |
-| `ast_tov` | Assists per turnover (also rest of team) | `AST / TOV` | player AST, TOV | ratio | NBA.com glossary: AST/TO |
+| ID | Metric | Formula | Needs | Unit | Interval | Source |
+|---|---|---|---|---|---|---|
+| `tov_pct` | Turnover percentage (also rest of team) | `TOV / (FGA + 0.44 * FTA + TOV)` | player TOV, FGA, FTA | % | none | Basketball-Reference glossary: TOV% |
+| `ast_tov` | Assists per turnover (also rest of team) | `AST / TOV` | player AST, TOV | ratio | none | NBA.com glossary: AST/TO |
 
 ## Per 40 minutes
 
-| ID | Metric | Formula | Needs | Unit | Source |
-|---|---|---|---|---|---|
-| `pts_per40` | PTS per 40 minutes (also rest of team) | `PTS * 40 / MIN` | player PTS, MIN | per 40 min | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
-| `reb_per40` | REB per 40 minutes (also rest of team) | `REB * 40 / MIN` | player REB, MIN | per 40 min | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
-| `orb_per40` | ORB per 40 minutes (also rest of team) | `ORB * 40 / MIN` | player ORB, MIN | per 40 min | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
-| `drb_per40` | DRB per 40 minutes (also rest of team) | `DRB * 40 / MIN` | player DRB, MIN | per 40 min | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
-| `ast_per40` | AST per 40 minutes (also rest of team) | `AST * 40 / MIN` | player AST, MIN | per 40 min | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
-| `stl_per40` | STL per 40 minutes (also rest of team) | `STL * 40 / MIN` | player STL, MIN | per 40 min | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
-| `blk_per40` | BLK per 40 minutes (also rest of team) | `BLK * 40 / MIN` | player BLK, MIN | per 40 min | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
-| `tov_per40` | TOV per 40 minutes (also rest of team) | `TOV * 40 / MIN` | player TOV, MIN | per 40 min | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
-| `pf_per40` | PF per 40 minutes (also rest of team) | `PF * 40 / MIN` | player PF, MIN | per 40 min | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
-| `fga_per40` | FGA per 40 minutes (also rest of team) | `FGA * 40 / MIN` | player FGA, MIN | per 40 min | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
-| `fg3a_per40` | 3PA per 40 minutes (also rest of team) | `3PA * 40 / MIN` | player 3PA, MIN | per 40 min | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
-| `fta_per40` | FTA per 40 minutes (also rest of team) | `FTA * 40 / MIN` | player FTA, MIN | per 40 min | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
+| ID | Metric | Formula | Needs | Unit | Interval | Source |
+|---|---|---|---|---|---|---|
+| `pts_per40` | PTS per 40 minutes (also rest of team) | `PTS * 40 / MIN` | player PTS, MIN | per 40 min | none | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
+| `reb_per40` | REB per 40 minutes (also rest of team) | `REB * 40 / MIN` | player REB, MIN | per 40 min | none | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
+| `orb_per40` | ORB per 40 minutes (also rest of team) | `ORB * 40 / MIN` | player ORB, MIN | per 40 min | none | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
+| `drb_per40` | DRB per 40 minutes (also rest of team) | `DRB * 40 / MIN` | player DRB, MIN | per 40 min | none | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
+| `ast_per40` | AST per 40 minutes (also rest of team) | `AST * 40 / MIN` | player AST, MIN | per 40 min | none | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
+| `stl_per40` | STL per 40 minutes (also rest of team) | `STL * 40 / MIN` | player STL, MIN | per 40 min | none | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
+| `blk_per40` | BLK per 40 minutes (also rest of team) | `BLK * 40 / MIN` | player BLK, MIN | per 40 min | none | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
+| `tov_per40` | TOV per 40 minutes (also rest of team) | `TOV * 40 / MIN` | player TOV, MIN | per 40 min | none | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
+| `pf_per40` | PF per 40 minutes (also rest of team) | `PF * 40 / MIN` | player PF, MIN | per 40 min | none | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
+| `fga_per40` | FGA per 40 minutes (also rest of team) | `FGA * 40 / MIN` | player FGA, MIN | per 40 min | none | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
+| `fg3a_per40` | 3PA per 40 minutes (also rest of team) | `3PA * 40 / MIN` | player 3PA, MIN | per 40 min | none | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
+| `fta_per40` | FTA per 40 minutes (also rest of team) | `FTA * 40 / MIN` | player FTA, MIN | per 40 min | none | Rate per 40 minutes, built like Basketball-Reference's per-36 minutes |
 
 ## Box-score ratings (per game)
 
-| ID | Metric | Formula | Needs | Unit | Source |
-|---|---|---|---|---|---|
-| `game_score` | Game Score | `(PTS + 0.4 * FGM - 0.7 * FGA - 0.4 * (FTA - FTM) + 0.7 * ORB + 0.3 * DRB + STL + 0.7 * AST + 0.7 * BLK - 0.4 * PF - TOV) / G` | player PTS, FGM, FGA, FTA, FTM, ORB, DRB, STL, AST, BLK, PF, TOV, G | per game | Basketball-Reference glossary: GmSc (John Hollinger) |
-| `eff` | Efficiency (EFF) | `(PTS + REB + AST + STL + BLK - (FGA - FGM) - (FTA - FTM) - TOV) / G` | player PTS, REB, AST, STL, BLK, FGA, FGM, FTA, FTM, TOV, G | per game | EFF as printed in NBA and FIBA box scores; secondary source: Wikipedia, 'Efficiency (basketball)' |
+| ID | Metric | Formula | Needs | Unit | Interval | Source |
+|---|---|---|---|---|---|---|
+| `game_score` | Game Score | `(PTS + 0.4 * FGM - 0.7 * FGA - 0.4 * (FTA - FTM) + 0.7 * ORB + 0.3 * DRB + STL + 0.7 * AST + 0.7 * BLK - 0.4 * PF - TOV) / G` | player PTS, FGM, FGA, FTA, FTM, ORB, DRB, STL, AST, BLK, PF, TOV, G | per game | none | Basketball-Reference glossary: GmSc (John Hollinger) |
+| `eff` | Efficiency (EFF) | `(PTS + REB + AST + STL + BLK - (FGA - FGM) - (FTA - FTM) - TOV) / G` | player PTS, REB, AST, STL, BLK, FGA, FGM, FTA, FTM, TOV, G | per game | none | EFF as printed in NBA and FIBA box scores; secondary source: Wikipedia, 'Efficiency (basketball)' |
 
 ## Share of the team while on the court
 
-| ID | Metric | Formula | Needs | Unit | Source |
-|---|---|---|---|---|---|
-| `usg_pct` | Usage percentage | `(FGA + 0.44 * FTA + TOV) * (Tm MIN / 5) / (MIN * (Tm FGA + 0.44 * Tm FTA + Tm TOV))` | player FGA, FTA, TOV, MIN; team FGA, FTA, TOV, MIN | % | Basketball-Reference glossary: USG% |
-| `ast_pct` | Assist percentage | `AST / ((MIN / (Tm MIN / 5)) * Tm FGM - FGM)` | player AST, FGM, MIN; team FGM, MIN | % | Basketball-Reference glossary: AST% |
-| `fga_share` | Share of the team's FGA while on the court | `FGA / (Tm FGA * MIN / (Tm MIN / 5))` | player FGA, MIN; team FGA, MIN | % | NBA.com glossary: on-court shares (%FGA, %PTS, %STL, ...), estimated from minutes as in Basketball-Reference's USG% |
-| `fg3a_share` | Share of the team's 3PA while on the court | `3PA / (Tm 3PA * MIN / (Tm MIN / 5))` | player 3PA, MIN; team 3PA, MIN | % | NBA.com glossary: on-court shares (%FGA, %PTS, %STL, ...), estimated from minutes as in Basketball-Reference's USG% |
-| `fta_share` | Share of the team's FTA while on the court | `FTA / (Tm FTA * MIN / (Tm MIN / 5))` | player FTA, MIN; team FTA, MIN | % | NBA.com glossary: on-court shares (%FGA, %PTS, %STL, ...), estimated from minutes as in Basketball-Reference's USG% |
-| `pts_share` | Share of the team's PTS while on the court | `PTS / (Tm PTS * MIN / (Tm MIN / 5))` | player PTS, MIN; team PTS, MIN | % | NBA.com glossary: on-court shares (%FGA, %PTS, %STL, ...), estimated from minutes as in Basketball-Reference's USG% |
-| `reb_share` | Share of the team's REB while on the court | `REB / (Tm REB * MIN / (Tm MIN / 5))` | player REB, MIN; team REB, MIN | % | NBA.com glossary: on-court shares (%FGA, %PTS, %STL, ...), estimated from minutes as in Basketball-Reference's USG% |
-| `ast_share` | Share of the team's AST while on the court | `AST / (Tm AST * MIN / (Tm MIN / 5))` | player AST, MIN; team AST, MIN | % | NBA.com glossary: on-court shares (%FGA, %PTS, %STL, ...), estimated from minutes as in Basketball-Reference's USG% |
-| `stl_share` | Share of the team's STL while on the court | `STL / (Tm STL * MIN / (Tm MIN / 5))` | player STL, MIN; team STL, MIN | % | NBA.com glossary: on-court shares (%FGA, %PTS, %STL, ...), estimated from minutes as in Basketball-Reference's USG% |
-| `blk_share` | Share of the team's BLK while on the court | `BLK / (Tm BLK * MIN / (Tm MIN / 5))` | player BLK, MIN; team BLK, MIN | % | NBA.com glossary: on-court shares (%FGA, %PTS, %STL, ...), estimated from minutes as in Basketball-Reference's USG% |
-| `tov_share` | Share of the team's TOV while on the court | `TOV / (Tm TOV * MIN / (Tm MIN / 5))` | player TOV, MIN; team TOV, MIN | % | NBA.com glossary: on-court shares (%FGA, %PTS, %STL, ...), estimated from minutes as in Basketball-Reference's USG% |
+| ID | Metric | Formula | Needs | Unit | Interval | Source |
+|---|---|---|---|---|---|---|
+| `usg_pct` | Usage percentage | `(FGA + 0.44 * FTA + TOV) * (Tm MIN / 5) / (MIN * (Tm FGA + 0.44 * Tm FTA + Tm TOV))` | player FGA, FTA, TOV, MIN; team FGA, FTA, TOV, MIN | % | none | Basketball-Reference glossary: USG% |
+| `ast_pct` | Assist percentage | `AST / ((MIN / (Tm MIN / 5)) * Tm FGM - FGM)` | player AST, FGM, MIN; team FGM, MIN | % | none | Basketball-Reference glossary: AST% |
+| `fga_share` | Share of the team's FGA while on the court | `FGA / (Tm FGA * MIN / (Tm MIN / 5))` | player FGA, MIN; team FGA, MIN | % | none | NBA.com glossary: on-court shares (%FGA, %PTS, %STL, ...), estimated from minutes as in Basketball-Reference's USG% |
+| `fg3a_share` | Share of the team's 3PA while on the court | `3PA / (Tm 3PA * MIN / (Tm MIN / 5))` | player 3PA, MIN; team 3PA, MIN | % | none | NBA.com glossary: on-court shares (%FGA, %PTS, %STL, ...), estimated from minutes as in Basketball-Reference's USG% |
+| `fta_share` | Share of the team's FTA while on the court | `FTA / (Tm FTA * MIN / (Tm MIN / 5))` | player FTA, MIN; team FTA, MIN | % | none | NBA.com glossary: on-court shares (%FGA, %PTS, %STL, ...), estimated from minutes as in Basketball-Reference's USG% |
+| `pts_share` | Share of the team's PTS while on the court | `PTS / (Tm PTS * MIN / (Tm MIN / 5))` | player PTS, MIN; team PTS, MIN | % | none | NBA.com glossary: on-court shares (%FGA, %PTS, %STL, ...), estimated from minutes as in Basketball-Reference's USG% |
+| `reb_share` | Share of the team's REB while on the court | `REB / (Tm REB * MIN / (Tm MIN / 5))` | player REB, MIN; team REB, MIN | % | none | NBA.com glossary: on-court shares (%FGA, %PTS, %STL, ...), estimated from minutes as in Basketball-Reference's USG% |
+| `ast_share` | Share of the team's AST while on the court | `AST / (Tm AST * MIN / (Tm MIN / 5))` | player AST, MIN; team AST, MIN | % | none | NBA.com glossary: on-court shares (%FGA, %PTS, %STL, ...), estimated from minutes as in Basketball-Reference's USG% |
+| `stl_share` | Share of the team's STL while on the court | `STL / (Tm STL * MIN / (Tm MIN / 5))` | player STL, MIN; team STL, MIN | % | none | NBA.com glossary: on-court shares (%FGA, %PTS, %STL, ...), estimated from minutes as in Basketball-Reference's USG% |
+| `blk_share` | Share of the team's BLK while on the court | `BLK / (Tm BLK * MIN / (Tm MIN / 5))` | player BLK, MIN; team BLK, MIN | % | none | NBA.com glossary: on-court shares (%FGA, %PTS, %STL, ...), estimated from minutes as in Basketball-Reference's USG% |
+| `tov_share` | Share of the team's TOV while on the court | `TOV / (Tm TOV * MIN / (Tm MIN / 5))` | player TOV, MIN; team TOV, MIN | % | none | NBA.com glossary: on-court shares (%FGA, %PTS, %STL, ...), estimated from minutes as in Basketball-Reference's USG% |
 
 ## Rebounding, defence and possessions
 
-| ID | Metric | Formula | Needs | Unit | Source |
-|---|---|---|---|---|---|
-| `poss` | Possessions (team) | `0.5 * ((Tm FGA + 0.4 * Tm FTA - 1.07 * (Tm ORB / (Tm ORB + Opp DRB)) * (Tm FGA - Tm FGM) + Tm TOV) + (Opp FGA + 0.4 * Opp FTA - 1.07 * (Opp ORB / (Opp ORB + Tm DRB)) * (Opp FGA - Opp FGM) + Opp TOV))` | team FGA, FTA, FGM, ORB, DRB, TOV; opponent FGA, FTA, FGM, ORB, DRB, TOV | possessions | Basketball-Reference glossary: Poss; Kubatko et al. (2007) |
-| `orb_pct` | Offensive rebound percentage | `ORB * (Tm MIN / 5) / (MIN * (Tm ORB + Opp DRB))` | player ORB, MIN; team MIN, ORB; opponent DRB | % | Basketball-Reference glossary: ORB% |
-| `drb_pct` | Defensive rebound percentage | `DRB * (Tm MIN / 5) / (MIN * (Tm DRB + Opp ORB))` | player DRB, MIN; team MIN, DRB; opponent ORB | % | Basketball-Reference glossary: DRB% |
-| `stl_pct` | Steal percentage | `STL * (Tm MIN / 5) / (MIN * Poss)` | player STL, MIN; team MIN, FGA, FTA, FGM, ORB, DRB, TOV; opponent FGA, FTA, FGM, ORB, DRB, TOV | % | Basketball-Reference glossary: STL% (the two-team estimate gives Opp Poss = Poss) |
-| `blk_pct` | Block percentage | `BLK * (Tm MIN / 5) / (MIN * (Opp FGA - Opp 3PA))` | player BLK, MIN; team MIN; opponent FGA, 3PA | % | Basketball-Reference glossary: BLK% |
+| ID | Metric | Formula | Needs | Unit | Interval | Source |
+|---|---|---|---|---|---|---|
+| `poss` | Possessions (team) | `0.5 * ((Tm FGA + 0.4 * Tm FTA - 1.07 * (Tm ORB / (Tm ORB + Opp DRB)) * (Tm FGA - Tm FGM) + Tm TOV) + (Opp FGA + 0.4 * Opp FTA - 1.07 * (Opp ORB / (Opp ORB + Tm DRB)) * (Opp FGA - Opp FGM) + Opp TOV))` | team FGA, FTA, FGM, ORB, DRB, TOV; opponent FGA, FTA, FGM, ORB, DRB, TOV | possessions | none | Basketball-Reference glossary: Poss; Kubatko et al. (2007) |
+| `orb_pct` | Offensive rebound percentage | `ORB * (Tm MIN / 5) / (MIN * (Tm ORB + Opp DRB))` | player ORB, MIN; team MIN, ORB; opponent DRB | % | none | Basketball-Reference glossary: ORB% |
+| `drb_pct` | Defensive rebound percentage | `DRB * (Tm MIN / 5) / (MIN * (Tm DRB + Opp ORB))` | player DRB, MIN; team MIN, DRB; opponent ORB | % | none | Basketball-Reference glossary: DRB% |
+| `stl_pct` | Steal percentage | `STL * (Tm MIN / 5) / (MIN * Poss)` | player STL, MIN; team MIN, FGA, FTA, FGM, ORB, DRB, TOV; opponent FGA, FTA, FGM, ORB, DRB, TOV | % | none | Basketball-Reference glossary: STL% (the two-team estimate gives Opp Poss = Poss) |
+| `blk_pct` | Block percentage | `BLK * (Tm MIN / 5) / (MIN * (Opp FGA - Opp 3PA))` | player BLK, MIN; team MIN; opponent FGA, 3PA | % | none | Basketball-Reference glossary: BLK% |
 
 ## Per 100 possessions
 
-| ID | Metric | Formula | Needs | Unit | Source |
-|---|---|---|---|---|---|
-| `pts_per100` | PTS per 100 possessions | `PTS * 100 / (Poss * MIN / (Tm MIN / 5))` | player PTS, MIN; team MIN, FGA, FTA, FGM, ORB, DRB, TOV; opponent FGA, FTA, FGM, ORB, DRB, TOV | per 100 poss. | Basketball-Reference glossary: Per 100 Possessions |
-| `reb_per100` | REB per 100 possessions | `REB * 100 / (Poss * MIN / (Tm MIN / 5))` | player REB, MIN; team MIN, FGA, FTA, FGM, ORB, DRB, TOV; opponent FGA, FTA, FGM, ORB, DRB, TOV | per 100 poss. | Basketball-Reference glossary: Per 100 Possessions |
-| `ast_per100` | AST per 100 possessions | `AST * 100 / (Poss * MIN / (Tm MIN / 5))` | player AST, MIN; team MIN, FGA, FTA, FGM, ORB, DRB, TOV; opponent FGA, FTA, FGM, ORB, DRB, TOV | per 100 poss. | Basketball-Reference glossary: Per 100 Possessions |
-| `stl_per100` | STL per 100 possessions | `STL * 100 / (Poss * MIN / (Tm MIN / 5))` | player STL, MIN; team MIN, FGA, FTA, FGM, ORB, DRB, TOV; opponent FGA, FTA, FGM, ORB, DRB, TOV | per 100 poss. | Basketball-Reference glossary: Per 100 Possessions |
-| `blk_per100` | BLK per 100 possessions | `BLK * 100 / (Poss * MIN / (Tm MIN / 5))` | player BLK, MIN; team MIN, FGA, FTA, FGM, ORB, DRB, TOV; opponent FGA, FTA, FGM, ORB, DRB, TOV | per 100 poss. | Basketball-Reference glossary: Per 100 Possessions |
-| `tov_per100` | TOV per 100 possessions | `TOV * 100 / (Poss * MIN / (Tm MIN / 5))` | player TOV, MIN; team MIN, FGA, FTA, FGM, ORB, DRB, TOV; opponent FGA, FTA, FGM, ORB, DRB, TOV | per 100 poss. | Basketball-Reference glossary: Per 100 Possessions |
-| `fga_per100` | FGA per 100 possessions | `FGA * 100 / (Poss * MIN / (Tm MIN / 5))` | player FGA, MIN; team MIN, FGA, FTA, FGM, ORB, DRB, TOV; opponent FGA, FTA, FGM, ORB, DRB, TOV | per 100 poss. | Basketball-Reference glossary: Per 100 Possessions |
-| `fg3a_per100` | 3PA per 100 possessions | `3PA * 100 / (Poss * MIN / (Tm MIN / 5))` | player 3PA, MIN; team MIN, FGA, FTA, FGM, ORB, DRB, TOV; opponent FGA, FTA, FGM, ORB, DRB, TOV | per 100 poss. | Basketball-Reference glossary: Per 100 Possessions |
-| `fta_per100` | FTA per 100 possessions | `FTA * 100 / (Poss * MIN / (Tm MIN / 5))` | player FTA, MIN; team MIN, FGA, FTA, FGM, ORB, DRB, TOV; opponent FGA, FTA, FGM, ORB, DRB, TOV | per 100 poss. | Basketball-Reference glossary: Per 100 Possessions |
+| ID | Metric | Formula | Needs | Unit | Interval | Source |
+|---|---|---|---|---|---|---|
+| `pts_per100` | PTS per 100 possessions | `PTS * 100 / (Poss * MIN / (Tm MIN / 5))` | player PTS, MIN; team MIN, FGA, FTA, FGM, ORB, DRB, TOV; opponent FGA, FTA, FGM, ORB, DRB, TOV | per 100 poss. | none | Built from Basketball-Reference's Poss and minute scaling (as in its STL%) |
+| `reb_per100` | REB per 100 possessions | `REB * 100 / (Poss * MIN / (Tm MIN / 5))` | player REB, MIN; team MIN, FGA, FTA, FGM, ORB, DRB, TOV; opponent FGA, FTA, FGM, ORB, DRB, TOV | per 100 poss. | none | Built from Basketball-Reference's Poss and minute scaling (as in its STL%) |
+| `ast_per100` | AST per 100 possessions | `AST * 100 / (Poss * MIN / (Tm MIN / 5))` | player AST, MIN; team MIN, FGA, FTA, FGM, ORB, DRB, TOV; opponent FGA, FTA, FGM, ORB, DRB, TOV | per 100 poss. | none | Built from Basketball-Reference's Poss and minute scaling (as in its STL%) |
+| `stl_per100` | STL per 100 possessions | `STL * 100 / (Poss * MIN / (Tm MIN / 5))` | player STL, MIN; team MIN, FGA, FTA, FGM, ORB, DRB, TOV; opponent FGA, FTA, FGM, ORB, DRB, TOV | per 100 poss. | none | Built from Basketball-Reference's Poss and minute scaling (as in its STL%) |
+| `blk_per100` | BLK per 100 possessions | `BLK * 100 / (Poss * MIN / (Tm MIN / 5))` | player BLK, MIN; team MIN, FGA, FTA, FGM, ORB, DRB, TOV; opponent FGA, FTA, FGM, ORB, DRB, TOV | per 100 poss. | none | Built from Basketball-Reference's Poss and minute scaling (as in its STL%) |
+| `tov_per100` | TOV per 100 possessions | `TOV * 100 / (Poss * MIN / (Tm MIN / 5))` | player TOV, MIN; team MIN, FGA, FTA, FGM, ORB, DRB, TOV; opponent FGA, FTA, FGM, ORB, DRB, TOV | per 100 poss. | none | Built from Basketball-Reference's Poss and minute scaling (as in its STL%) |
+| `fga_per100` | FGA per 100 possessions | `FGA * 100 / (Poss * MIN / (Tm MIN / 5))` | player FGA, MIN; team MIN, FGA, FTA, FGM, ORB, DRB, TOV; opponent FGA, FTA, FGM, ORB, DRB, TOV | per 100 poss. | none | Built from Basketball-Reference's Poss and minute scaling (as in its STL%) |
+| `fg3a_per100` | 3PA per 100 possessions | `3PA * 100 / (Poss * MIN / (Tm MIN / 5))` | player 3PA, MIN; team MIN, FGA, FTA, FGM, ORB, DRB, TOV; opponent FGA, FTA, FGM, ORB, DRB, TOV | per 100 poss. | none | Built from Basketball-Reference's Poss and minute scaling (as in its STL%) |
+| `fta_per100` | FTA per 100 possessions | `FTA * 100 / (Poss * MIN / (Tm MIN / 5))` | player FTA, MIN; team MIN, FGA, FTA, FGM, ORB, DRB, TOV; opponent FGA, FTA, FGM, ORB, DRB, TOV | per 100 poss. | none | Built from Basketball-Reference's Poss and minute scaling (as in its STL%) |
+
+## Uncertainty and wording
+
+Every interval is an 80 % interval, and analysis.json carries the level with it. Shooting percentages use the Jeffreys interval: the equal-tailed quantiles of Beta(made + 1/2, misses + 1/2), with the lower limit 0 when nothing is made and the upper limit 1 when everything is. TS% and eFG% use the delta method: the variance of the points, from each attempt type's Jeffreys-mean rate, divided by the attempts.
+
+Against the rest of the team, `vs_rest` gives the probability that the player's true value is above the teammates' value, which is treated as a fixed number, and that probability in words. For a single rate, `more` gives the attempts at the current rate before the claim is likely (2/3) and stays so.
+
+| Probability that a claim is true | Words |
+|---|---|
+| 0.99 or more | almost certain |
+| 0.90 to 0.99 | very likely |
+| 2/3 to 0.90 | likely |
+| between 1/3 and 2/3 | about as likely as not |
+| 0.10 to 1/3 | unlikely |
+| 0.01 to 0.10 | very unlikely |
+| 0.01 or less | almost certainly not |
