@@ -35,7 +35,10 @@ Read on 2026-11-28. Short references below point into these documents.
 | NCAA-W | NCAA 2025-26 and 2026-27 Women's Basketball Rules (August 2026) |
 | FIBA | FIBA Official Basketball Rules 2026, v1.0 (valid as of 1 October 2026) |
 | Stats Manual | NCAA 2026-27 Basketball Statisticians' Manual |
-| NBA glossary | NBA.com stats glossary, nba.com/stats/help/glossary |
+| NBA glossary | NBA.com stats glossary, nba.com/stats/help/glossary (read 2026-11-28) |
+| B-Ref glossary | Basketball-Reference glossary, basketball-reference.com/about/glossary.html. Not read by tooling (no scraping); the formulas are transcribed and await the maintainer's check (D-016). |
+| Kubatko et al. 2007 | Kubatko, J., Oliver, D., Pelton, K., & Rosenbaum, D. T. (2007). A starting point for analyzing basketball statistics. *Journal of Quantitative Analysis in Sports*, 3(3). doi:10.2202/1559-0410.1070 |
+| Wikipedia EFF | "Efficiency (basketball)", Wikipedia. A secondary source, used because no official glossary defines EFF (D-016). |
 
 ## League presets
 
@@ -81,3 +84,32 @@ One row per item, filled in as items are implemented (P1–P4). Judgment calls b
 | Jeffreys interval for a binomial proportion | Brown, L. D., Cai, T. T., & DasGupta, A. (2001). Interval estimation for a binomial proportion. *Statistical Science*, 16(2), 101–133. |
 | Regularized incomplete beta function (continued fraction) | NIST Digital Library of Mathematical Functions, §8.17. |
 | Probability-to-wording bands (inspiration only; the exact thresholds are our own, see `DECISIONS.md`) | Kent, S. (1964). Words of estimative probability. *Studies in Intelligence*. Mastrandrea, M. D. et al. (2010). Guidance note for lead authors of the IPCC Fifth Assessment Report on consistent treatment of uncertainties. |
+
+### Metrics
+
+Status: **verified** means the formula was read in the cited source on 2026-11-28; **to verify** means it is transcribed from the B-Ref glossary and awaits the maintainer's check against the page (D-016). Every metric also has a hand-computed test in `tests/test_metrics.py`.
+
+| ID | Kind | Source | Status | Notes |
+|---|---|---|---|---|
+| `fg_pct` | metric | NBA glossary: FG% = FGM / FGA | verified | |
+| `fg2_pct` | metric | NBA glossary: 2FG% = 2FGM / 2FGA | verified | 2PM = FGM − 3PM when not given (`row.fg_split` identity). |
+| `fg3_pct` | metric | NBA glossary: 3P% = 3PM / 3PA | verified | |
+| `ft_pct` | metric | NBA glossary: FT% = FTM / FTA | verified | |
+| `efg_pct` | metric | NBA glossary: eFG% = (FGM + 0.5 × 3PM) / FGA | verified | |
+| `ts_pct` | metric | NBA glossary: TS% = PTS / (2 × (FGA + 0.44 × FTA)) | verified | 0.44 in every league (D-017). |
+| `fg3a_rate` | metric | B-Ref glossary: 3PAr = 3PA / FGA | to verify | |
+| `fta_rate` | metric | NBA glossary: FTA Rate = FTA / FGA | verified | |
+| `tov_pct` | metric | B-Ref glossary: TOV% = TOV / (FGA + 0.44 × FTA + TOV) | to verify | Stored as a fraction. |
+| `ast_tov` | metric | NBA glossary: AST/TO, assists compared to turnovers | verified | The glossary gives no formula; the ratio is the definition. |
+| `*_per40` | metric | B-Ref glossary: per-36-minute rates, scaled to 40 minutes | to verify | 40 minutes is a FIBA or NCAA game. |
+| `game_score` | metric | B-Ref glossary: GmSc (John Hollinger) | to verify | Per game: totals / G, the mean of the per-game values because it is linear. |
+| `eff` | metric | Wikipedia EFF; the EFF column of NBA and FIBA box scores | secondary | Per game, as `game_score` (D-016). |
+| `usg_pct` | metric | B-Ref glossary: USG% | to verify | |
+| `ast_pct` | metric | B-Ref glossary: AST% | to verify | Undefined when its estimate of teammates' field goals is not positive (D-019). |
+| `*_share` | metric | NBA glossary: on-court shares (%FGA, %PTS, %STL and others), estimated from minutes in the same way as B-Ref's USG% | verified concept | Weighted by minutes, a team averages exactly 20 % (tested). |
+| `poss` | metric | B-Ref glossary: Poss, the two-team estimate (0.4 × FTA, 1.07 × the offensive-rebound share); Kubatko et al. 2007 for possessions | to verify | Computed once from the pooled totals (D-018). |
+| `orb_pct` | metric | B-Ref glossary: ORB% | to verify | Team totals include TEAM-line rebounds (D-019). |
+| `drb_pct` | metric | B-Ref glossary: DRB% | to verify | As `orb_pct`. |
+| `stl_pct` | metric | B-Ref glossary: STL% | to verify | The two-team estimate gives Opp Poss = Poss. |
+| `blk_pct` | metric | B-Ref glossary: BLK%, opponent 2PA in the denominator | to verify | |
+| `*_per100` | metric | B-Ref glossary: Per 100 Possessions | to verify | |

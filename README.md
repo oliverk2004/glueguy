@@ -3,7 +3,7 @@
 **A role-aware basketball stats analyst for Claude, built so you can verify it.**
 The library computes every number. Claude only interprets. The design goal: the final text cannot contain a number the library did not compute.
 
-> **Building in public.** Phase 1 of 8 is done: the input format and the validator exist, but there is nothing to install yet. The plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
+> **Building in public.** Phases 1 and 2 of 8 are done: the input format, the validator and the metrics exist, but there is nothing to install yet. The plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Why
 

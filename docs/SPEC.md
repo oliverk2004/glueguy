@@ -37,7 +37,7 @@ See `CLAUDE.md`: numbers from code, validate first, standard-library runtime, co
 
 | Data available | Metrics |
 |---|---|
-| Player line | FG/2P/3P/FT%, eFG%, TS%, 3PAr, FTr, TOV%, AST/TOV, per-40, Game Score, EFF/PIR |
+| Player line | FG/2P/3P/FT%, eFG%, TS%, 3PAr, FTr, TOV%, AST/TOV, per-40, Game Score, EFF (PIR deferred, D-016) |
 | + team totals and minutes | USG%, AST%, rest-of-team references, on-court shares |
 | + opponent totals | possessions, ORB%, DRB%, STL%, BLK%, per-100 |
 | League constants | interpreted only, or user-supplied (PER) |
