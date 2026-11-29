@@ -1,18 +1,39 @@
-"""Docs and code must not drift: every check is sourced and documented, and the
-documented examples validate."""
+"""Docs and code must not drift: every check and metric is sourced and documented,
+the documented examples validate, and the generated references are fresh."""
 
+import importlib.util
 import re
+import sys
 from pathlib import Path
 
 import pytest
 
 from glueguy.checks import CHECKS
+from glueguy.metrics import METRICS
 from glueguy.validate import validate_path, validate_text
 
 ROOT = Path(__file__).resolve().parents[1]
 PROVENANCE = (ROOT / "docs" / "PROVENANCE.md").read_text(encoding="utf-8")
 SKILL = ROOT / "skills" / "role-player-analyst"
 INPUT_FORMAT = (SKILL / "references" / "input-format.md").read_text(encoding="utf-8")
+
+_spec = importlib.util.spec_from_file_location(
+    "gen_references", ROOT / "tools" / "gen_references.py"
+)
+gen_references = importlib.util.module_from_spec(_spec)
+sys.modules["gen_references"] = gen_references
+_spec.loader.exec_module(gen_references)
+
+
+def test_metrics_reference_is_fresh():
+    committed = (SKILL / "references" / "metrics.md").read_text(encoding="utf-8")
+    assert committed == gen_references.render(), "run: python tools/gen_references.py"
+
+
+@pytest.mark.parametrize("metric_id", sorted(METRICS))
+def test_every_metric_has_a_source(metric_id):
+    family = re.sub(r"^[a-z0-9]+_(per40|per100|share)$", r"*_\1", metric_id)
+    assert f"`{metric_id}`" in PROVENANCE or f"`{family}`" in PROVENANCE, metric_id
 
 
 @pytest.mark.parametrize("check", sorted(CHECKS))

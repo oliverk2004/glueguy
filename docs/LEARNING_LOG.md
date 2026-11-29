@@ -23,3 +23,11 @@ _(Draft by Claude; rewrite in your own words.)_
 - **Surprise:** in NCAA, a field goal scored in the wrong basket is credited to TEAM, not to a player, so the team's points can exceed 2·FGM + 3PM + FTM.
 - **Test-design lesson:** an injection that breaks exactly one check has to compensate the other cells. Writing those compensations exposed two mistakes in my own test edits: the plus-minus sum caught a margin change I had missed.
 - **Tooling:** argparse exits 2 on usage errors, which collided with "invalid input". The rulebook PDFs were too large for the fetch tool, so they were downloaded and read page by page.
+
+## P2 — Metrics, pooling, rest-of-team (2026-11-28)
+_(Draft by Claude; rewrite in your own words.)_
+- **Structural anchors make strong tests.** Weighted by minutes, a team's USG% and every on-court share average exactly 20 %, and ORB% averages the team's rate divided by 5. One property test checks a whole family of formulas this way: any wrong scaling would break the anchor.
+- **The bounds test found a real flaw in a standard formula.** B-Ref's AST% estimates teammates' on-court field goals from minutes, and with few minutes and many own field goals that estimate goes negative. The metric now reports "undefined" instead of a negative percentage.
+- **Pooling has more rules than "sum, then divide".** A column missing from one game must not be pooled over the other games, possessions must be estimated from the pooled totals, and a game without team totals has to drop out of the team-based metrics only. Linear ratings (Game Score, EFF) are the exception where averaging is exact, and one test shows both sides.
+- **Sources:** NBA.com's glossary gives official formulas for the shooting metrics. B-Ref's could not be read in the session, because of the no-scraping rule, so they wait for the maintainer's check. EFF and PIR have no official glossary entry.
+- **Process slip:** a stray `python3 -` line in a shell command hung the session until it was stopped. On Windows, call `.venv/Scripts/python` explicitly, as CLAUDE.md says.

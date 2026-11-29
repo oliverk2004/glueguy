@@ -62,3 +62,26 @@ SPEC F2 lists the core identities. P1 adds checks that follow exactly from the s
 
 ## D-015: Exit codes 0 / 2 / 1 (2026-11-28)
 `analyze.py validate` exits 0 when the input is consistent, 2 when it is not (SPEC F2), and 1 when the file cannot be read or the command is wrong. argparse exits 2 on usage errors, so the CLI remaps those to 1. Otherwise the skill could mistake a mistyped command for an inconsistent box score.
+
+## D-016: Metric sources; PIR deferred; B-Ref formulas await a check (2026-11-28)
+- Shooting metrics use the NBA.com glossary, read on 2026-11-28: FG%, 2FG%, 3P%, FT%, eFG%, TS% with 0.44 × FTA, FTA Rate and AST/TO. On-court shares follow its %FGA / %PTS / %STL concept.
+- The other formulas (3PAr, TOV%, USG%, AST%, ORB%, DRB%, STL%, BLK%, possessions, per 100, Game Score) are cited from the Basketball-Reference glossary. This repository does not scrape Basketball-Reference, and the tooling was also kept from reading its glossary page, so the formulas are transcribed and marked "to verify" in `PROVENANCE.md`. The maintainer checks the coefficients (0.44, 0.4 and 1.07) against the page.
+- EFF has no official glossary entry. It uses the definition printed as EFF in NBA and FIBA box scores, with a secondary source, and is marked as such.
+- **PIR is deferred.** It needs fouls drawn and shots rejected, which most box scores and the input schema lack. Only secondary sources define it, and they disagree on one term. SPEC F3 is amended to match.
+
+## D-017: The same coefficients in every league (2026-11-28)
+TS%, TOV% and USG% use 0.44 × FTA in every league, and possessions use B-Ref's two-team estimate (0.4 × FTA, 1.07 × the offensive-rebound share) in the NBA, NCAA and FIBA alike. KenPom's 0.475 for college possessions is not used in v0.1. One documented formula keeps a player's numbers comparable across leagues; league-specific coefficients would need their own sources and tests (parked in `IDEAS.md`).
+
+## D-018: Pooling rules (2026-11-28)
+- Counts are summed over games, and each rate is computed once from the sums (SPEC F1).
+- Three scopes, so a metric only uses games that have every row it needs: player (every game with a player row), team (with team totals) and opponent (with opponent totals too). When a scope has fewer games than the player has, the analysis notes it.
+- A column missing from one game of a scope makes the metrics that need it unavailable, naming the games. There is no partial pooling, because it would compare different sets of games.
+- DNP rows are left out and noted. Team minutes that are not given come from the game length (with the resolved overtime count), and that is noted too.
+- Possessions are estimated once from the pooled totals, as B-Ref does for seasons, rather than summed game by game; the estimate is not linear.
+- Game Score and EFF are linear, so totals / G equals the mean of the per-game values.
+
+## D-019: Minute-based estimates, undefined values, the rest of the team (2026-11-28)
+- Usage, assist and rebound percentages, and the on-court shares, estimate on-court team totals from minutes (MIN / (Tm MIN / 5)), as B-Ref does. Weighted by minutes, a team's shares average exactly 20 %, which a property test checks.
+- AST% has no meaningful value when its estimate of teammates' field goals while on the court is not positive. That happens with few minutes and many own field goals, as the bounds property test found. It is reported as undefined, not as a negative percentage.
+- The rest of the team is the team totals minus the player and minus the TEAM line, game by game. It is computed for line metrics (shooting, ball handling, per 40) but not for shares or ratings, which have no meaning for a group of teammates.
+- Team totals are used as given, so TEAM-line rebounds count in the ORB% and DRB% denominators: they are rebounds the team collected.

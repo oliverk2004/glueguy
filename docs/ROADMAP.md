@@ -36,11 +36,16 @@ One phase at a time (`/phase <n>`). A phase is done when its done-criteria pass.
 - The preset values cite the 2026 rulebooks.
 
 ## P2 — Metrics, pooling, rest-of-team
-- [ ] Metric registry (`MetricSpec`), capability matrix, `explain <id>`
-- [ ] v0.1 metrics (SPEC F3) with season pooling and rest-of-team references
-- [ ] Generated `references/metrics.md`; CI checks that it is fresh
+- [x] Metric registry (`MetricSpec`), capability matrix, `explain <id>`
+- [x] v0.1 metrics (SPEC F3) with season pooling and rest-of-team references
+- [x] Generated `references/metrics.md`; CI checks that it is fresh
 
 **Done when:** every metric has a hand-computed test with its source, a test shows that pooled ≠ averaged, and the property tests pass.
+→ **Status 2026-11-28:** done.
+- The registry has 49 metrics, each with its formula, declared inputs and source. `analyze.py analyze` writes analysis.json, and `explain <id> [file]` shows a formula and the inputs it used.
+- Every metric has a hand-computed test, and a test shows pooled ≠ averaged (3/11 against 0.6).
+- The property tests pass: doubling changes no rate, the bounds hold, minutes-weighted shares average 20 %, and the rest of the team equals the teammates' rows.
+- Open: the maintainer checks the B-Ref formulas (D-016), and PIR is deferred.
 
 ## P3 — Uncertainty and wording
 - [ ] `betainc` / `betaincinv`, Jeffreys intervals, probability above a reference, attempts-to-confidence, delta-method TS% interval

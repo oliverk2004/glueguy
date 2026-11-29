@@ -14,6 +14,11 @@ Parked during P1:
 - **Dead-ball rebounds as an optional input.** They would turn `cross.reb_le_misses` into the Stats Manual's exact accuracy check (team A ORB + team B DRB = team A missed shots). That is useful for the v0.2 screenshot checksums.
 - **An opponent TEAM line.** In NCAA, points scored in the wrong basket go to TEAM. The team side handles this through the `unassigned` row, but an opponent's TEAM points still fail its points identity, and the error message says why.
 
+Parked during P2:
+- **PIR (EuroLeague Performance Index Rating).** It needs fouls drawn and shots rejected as input columns, plus an official definition (D-016).
+- **League-specific coefficients**, such as KenPom's 0.475 × FTA for college possessions. Each would need a source and tests (D-017).
+- **Pace** (possessions per 40 or 48 minutes). It is not in SPEC F3, and possessions are already reported.
+
 ## Considered and not planned
 
 | Idea | Why not (for now) |
