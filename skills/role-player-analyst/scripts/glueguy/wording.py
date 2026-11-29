@@ -32,6 +32,23 @@ TABLE = (
 )
 
 
+# Finnish words for the same bands (D-027, for the maintainer to review).
+FINNISH = {
+    "almost certain": "lähes varmaa",
+    "very likely": "erittäin todennäköistä",
+    "likely": "todennäköistä",
+    "about as likely as not": "yhtä todennäköistä kuin epätodennäköistä",
+    "unlikely": "epätodennäköistä",
+    "very unlikely": "erittäin epätodennäköistä",
+    "almost certainly not": "lähes varmasti ei",
+}
+LANGUAGES = ("en", "fi")
+
+
+def in_language(words: str, lang: str = "en") -> str:
+    return FINNISH[words] if lang == "fi" else words
+
+
 def wording(probability: float) -> str:
     """The words for the probability that a claim is true."""
     if not 0.0 <= probability <= 1.0:

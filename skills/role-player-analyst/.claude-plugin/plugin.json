@@ -1,0 +1,11 @@
+{
+  "name": "glueguy",
+  "displayName": "glueguy: role-player analyst",
+  "version": "0.0.1",
+  "description": "A verifiable, role-aware basketball stats analyst: the library computes every number, Claude only interprets, and a linter rejects any number the model typed.",
+  "author": { "name": "Oliver Kandén" },
+  "homepage": "https://github.com/oliverk2004/glueguy",
+  "repository": "https://github.com/oliverk2004/glueguy",
+  "license": "MIT",
+  "keywords": ["basketball", "sports-analytics", "box-score", "uncertainty", "verifiable"]
+}

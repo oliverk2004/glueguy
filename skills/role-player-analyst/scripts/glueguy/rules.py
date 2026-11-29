@@ -8,10 +8,10 @@ this module reports comes from computed values; the texts are the maintainer's.
 from __future__ import annotations
 
 import re
-import tomllib
 from dataclasses import dataclass
 from functools import cache
-from importlib import resources
+
+from glueguy.datafile import load
 
 VERDICTS = ("supported", "not supported", "can't tell from a box score", "misleading frame")
 SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2}
@@ -22,24 +22,19 @@ LIKELY, UNLIKELY = 2 / 3, 1 / 3
 MAX_QUESTIONS = 3
 
 
-def _load(name: str) -> dict:
-    text = resources.files("glueguy").joinpath(f"data/{name}").read_text(encoding="utf-8")
-    return tomllib.loads(text)
-
-
 @cache
 def all_rules() -> dict[str, dict]:
-    return {key: value for key, value in _load("rules.toml").items() if key != "topics"}
+    return {key: value for key, value in load("rules").items() if key != "topics"}
 
 
 @cache
 def topics() -> dict[str, list[str]]:
-    return _load("rules.toml")["topics"]
+    return load("rules")["topics"]
 
 
 @cache
 def all_roles() -> dict[str, dict]:
-    return _load("roles.toml")
+    return load("roles")
 
 
 def _pattern(keyword: str) -> re.Pattern:

@@ -5,10 +5,10 @@ The values live in data/leagues.toml, where each one cites the rule it comes fro
 
 from __future__ import annotations
 
-import tomllib
 from dataclasses import dataclass, field
 from functools import cache
-from importlib import resources
+
+from glueguy.datafile import load
 
 VALUE_FIELDS = ("periods", "period_minutes", "overtime_minutes", "players_on_court", "foul_limit")
 
@@ -35,8 +35,7 @@ class League:
 
 @cache
 def all_leagues() -> dict[str, League]:
-    text = resources.files("glueguy").joinpath("data/leagues.toml").read_text(encoding="utf-8")
-    raw = tomllib.loads(text)
+    raw = load("leagues")
     leagues = {}
     for league_id, table in raw.items():
         values = {name: int(table[name]) for name in VALUE_FIELDS}
