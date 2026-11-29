@@ -46,3 +46,11 @@ _(Draft by Claude; rewrite in your own words.)_
 - **Prefer computed thresholds.** The small-sample rule fires on the width of the computed interval rather than on a fixed attempt count, so the rate and the sample decide it together.
 - **Short keywords need word boundaries.** "per" would have matched "percent" and "perimeter".
 - **Generated references double as review sheets.** The maintainer approves texts by reading `references/rules.md`, not TOML.
+
+## P5 — Render, SKILL.md, plugin (2026-11-29, in testing)
+_(Draft by Claude; rewrite in your own words.)_
+- **The linter caught its author.** My own "good" test draft typed "80 % interval" by hand, and the linter rejected it, as it should: the level has a placeholder too.
+- **Statistic names contain digits.** 3P%, 2PA, per 40 and 3-point are not numbers. The linter needs an explicit allowlist, kept short and documented in the narrative contract.
+- **The certainty ban had to reach the computed words.** Otherwise `{fg3_pct.wep}` could still print "almost certain" on a six-attempt sample (D-023).
+- **Windows pipes are cp1252.** The CLI now reads and writes UTF-8 explicitly, or Finnish text and en dashes arrive garbled.
+- **A plugin at the repository root ships everything.** Pointing the marketplace at the skill folder ships only the skill, and `claude plugin validate --strict` passes.
