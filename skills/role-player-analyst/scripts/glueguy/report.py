@@ -1,0 +1,156 @@
+"""The analysis document (analysis.json) and the `explain` text.
+
+P2 fills in the validation summary, the pooled totals and the metrics. Later phases
+add intervals (P3), rules and roles (P4) and the receipt (P5). Every number in the
+document is computed here; the narrative will only refer to them.
+"""
+
+from __future__ import annotations
+
+from glueguy import __version__
+from glueguy.aggregate import pool_box
+from glueguy.leagues import get_league
+from glueguy.metrics import GROUPS, METRICS, PCT, MetricOutput, Result, compute, token_label
+from glueguy.schema import BoxScore
+from glueguy.validate import Report
+
+ANALYSIS_FORMAT = "glueguy/analysis-v0"
+SCOPE_TEXT = {
+    "player": "the player's line",
+    "team": "the player's line, team totals and minutes",
+    "opponent": "the player's line, team and opponent totals and minutes",
+}
+UNIT_TEXT = {
+    "pct": "a fraction (0.457 = 45.7 %)",
+    "ratio": "a ratio",
+    "per40": "per 40 minutes",
+    "per100": "per 100 team possessions while on the court",
+    "per_game": "per game",
+    "poss": "possessions",
+}
+
+
+def _result_dict(result: Result, rest: bool = False) -> dict:
+    inputs = result.inputs
+    if rest:  # the rest-of-team line stands where the player's line is in the formula
+        inputs = {("r." + k[2:] if k.startswith("p.") else k): v for k, v in inputs.items()}
+    out: dict = {"value": result.value, "inputs": inputs, "games": len(result.games)}
+    if result.reason:
+        out["reason"] = result.reason
+    return out
+
+
+def _metric_dict(output: MetricOutput) -> dict:
+    spec = output.spec
+    entry = {"label": spec.label, "unit": spec.unit, "decimals": spec.decimals}
+    entry.update(_result_dict(output.player))
+    if output.rest is not None:
+        entry["rest"] = _result_dict(output.rest, rest=True)
+    return entry
+
+
+def build_analysis(box: BoxScore, report: Report, source: str, *, accepted: bool = False) -> dict:
+    league = get_league(report.league) if report.league else None
+    pooled = pool_box(box, league)
+    metrics, unavailable = {}, {}
+    for metric_id, output in compute(pooled).items():
+        reason = output.player.reason or ""
+        if output.player.value is None and not reason.startswith("undefined"):
+            unavailable[metric_id] = reason
+        else:
+            metrics[metric_id] = _metric_dict(output)
+    totals = {}
+    lines = {"player": ("player", "p"), "team": ("team", "t"), "rest": ("team", "r")}
+    lines["opponent"] = ("opponent", "o")
+    for name, (scope, key) in lines.items():
+        if scope in pooled.scopes:
+            totals[name] = pooled.scopes[scope].lines[key].to_dict()
+    names = [game.player.name for game in box.games if game.player and game.player.name]
+    return {
+        "format": ANALYSIS_FORMAT,
+        "glueguy": __version__,
+        "input": {
+            "file": source,
+            "league": report.league,
+            "games": report.games,
+            "player": names[0] if names else None,
+        },
+        "validation": {
+            "valid": report.valid,
+            "accepted_invalid_input": accepted and not report.valid,
+            "errors": len(report.errors),
+            "warnings": len(report.warnings),
+            "findings": [finding.to_dict() for finding in report.findings],
+            "notes": list(report.notes),
+        },
+        "pooling": {
+            "games": {name: scope.games for name, scope in pooled.scopes.items()},
+            "notes": pooled.notes,
+        },
+        "totals": totals,
+        "metrics": metrics,
+        "unavailable": unavailable,
+    }
+
+
+# --- explain ------------------------------------------------------------------------------
+
+
+def format_value(value: float, unit: str, decimals: int) -> str:
+    if unit == PCT:
+        return f"{value:.4f} ({100 * value:.{decimals}f} %)"
+    return f"{value:.{decimals + 2}f}"
+
+
+def describe_needs(requires: tuple[str, ...]) -> str:
+    parts = []
+    for prefix, who in (("p", "player"), ("t", "team"), ("o", "opponent")):
+        names = [token_label(t).split(" ", 1)[-1] for t in requires if t.startswith(prefix + ".")]
+        if names:
+            parts.append(f"{who} {', '.join(dict.fromkeys(names))}")
+    return "; ".join(parts)
+
+
+def _inputs_text(result: Result, rest: bool = False) -> str:
+    shown = []
+    for token, value in result.inputs.items():
+        label = token_label(("r." + token[2:]) if rest and token.startswith("p.") else token)
+        shown.append(f"{label} = {value:g}")
+    return ", ".join(shown)
+
+
+def explain_text(metric_id: str, box: BoxScore | None = None, report: Report | None = None) -> str:
+    spec = METRICS[metric_id]
+    lines = [
+        f"{spec.id}: {spec.label} ({GROUPS[spec.group]})",
+        f"formula: {spec.formula}",
+        f"needs:   {describe_needs(spec.requires)}",
+        f"data:    {SCOPE_TEXT[spec.scope]}",
+        f"unit:    {UNIT_TEXT[spec.unit]}",
+        f"source:  {spec.source}",
+    ]
+    if box is None or report is None:
+        return "\n".join(lines)
+    league = get_league(report.league) if report.league else None
+    output = compute(pool_box(box, league))[metric_id]
+    for result, rest in ((output.player, False), (output.rest, True)):
+        if result is None:
+            continue
+        who = "rest of team" if rest else "player"
+        games = f"{len(result.games)} game(s)"
+        if result.value is None:
+            lines.append(f"{who}: no value ({result.reason})")
+            continue
+        lines.append(f"{who} inputs ({games}): {_inputs_text(result, rest)}")
+        lines.append(f"{who} value: {format_value(result.value, spec.unit, spec.decimals)}")
+    return "\n".join(lines)
+
+
+def list_text() -> str:
+    lines = []
+    for group, title in GROUPS.items():
+        lines.append(f"{title}:")
+        for spec in METRICS.values():
+            if spec.group == group:
+                lines.append(f"  {spec.id:16} {spec.label}")
+    return "\n".join(lines)

@@ -1,8 +1,13 @@
-"""Command line for the skill: `python analyze.py validate <file> [--league L] [--json]`.
+"""Command line for the skill.
+
+    python analyze.py validate <file> [--league L] [--json]
+    python analyze.py analyze  <file> [--league L] [-o analysis.json] [--accept]
+    python analyze.py explain  [<metric> [<file>]] [--league L]
 
 Exit codes:
     0  the input is consistent (warnings allowed): analysis may follow
     2  the input is inconsistent: show the findings and ask the user; do not analyse
+       (`analyze --accept` analyses anyway, and the analysis records that it did)
     1  the file could not be read, or the command was wrong
 """
 
@@ -11,10 +16,13 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 
 from glueguy import __version__
 from glueguy.checks import CHECKS
-from glueguy.validate import Report, validate_path
+from glueguy.metrics import METRICS
+from glueguy.report import build_analysis, explain_text, list_text
+from glueguy.validate import Report, load_and_validate
 
 EXIT_OK, EXIT_UNREADABLE, EXIT_INVALID = 0, 1, 2
 
@@ -29,12 +37,27 @@ def build_parser() -> argparse.ArgumentParser:
     parser = _Parser(prog="analyze.py", description="glueguy: a verifiable box-score analyst.")
     parser.add_argument("--version", action="version", version=f"glueguy {__version__}")
     commands = parser.add_subparsers(dest="command", required=True, parser_class=_Parser)
+    league_help = "nba, ncaa_m, ncaa_w or fiba, if the file does not say"
+
     validate = commands.add_parser(
         "validate", help="check a box score against the accounting identities"
     )
     validate.add_argument("file", help="a .json or .csv box score")
-    validate.add_argument("--league", help="nba, ncaa_m, ncaa_w or fiba, if the file does not say")
+    validate.add_argument("--league", help=league_help)
     validate.add_argument("--json", action="store_true", help="print the report as JSON")
+
+    analyze = commands.add_parser("analyze", help="validate, then compute every metric")
+    analyze.add_argument("file", help="a .json or .csv box score")
+    analyze.add_argument("--league", help=league_help)
+    analyze.add_argument("-o", "--output", type=Path, help="write analysis.json here")
+    analyze.add_argument(
+        "--accept", action="store_true", help="analyse even if validation fails (recorded)"
+    )
+
+    explain = commands.add_parser("explain", help="show a metric's formula, inputs and source")
+    explain.add_argument("metric", nargs="?", help="a metric id; leave out to list them")
+    explain.add_argument("file", nargs="?", help="a box score to show the inputs used")
+    explain.add_argument("--league", help=league_help)
     return parser
 
 
@@ -64,20 +87,69 @@ def render_text(report: Report, path: str) -> str:
     return "\n".join(lines)
 
 
+def _load(path: str, league: str | None):
+    """(box, report), or None after printing why the file cannot be read."""
+    try:
+        return load_and_validate(path, league)
+    except (OSError, UnicodeDecodeError) as exc:
+        reason = getattr(exc, "strerror", None) or str(exc)
+        print(f"analyze.py: cannot read {path}: {reason}", file=sys.stderr)
+        return None
+
+
+def _validate(args: argparse.Namespace) -> int:
+    loaded = _load(args.file, args.league)
+    if loaded is None:
+        return EXIT_UNREADABLE
+    report = loaded[1]
+    print(json.dumps(report.to_dict(), indent=2) if args.json else render_text(report, args.file))
+    return EXIT_OK if report.valid else EXIT_INVALID
+
+
+def _analyze(args: argparse.Namespace) -> int:
+    loaded = _load(args.file, args.league)
+    if loaded is None:
+        return EXIT_UNREADABLE
+    box, report = loaded
+    if box is None or (not report.valid and not args.accept):
+        print(render_text(report, args.file), file=sys.stderr)
+        return EXIT_INVALID
+    analysis = build_analysis(box, report, args.file, accepted=args.accept)
+    text = json.dumps(analysis, indent=2) + "\n"
+    if args.output:
+        args.output.write_text(text, encoding="utf-8")
+    else:
+        sys.stdout.write(text)
+    return EXIT_OK
+
+
+def _explain(args: argparse.Namespace) -> int:
+    if args.metric is None:
+        print(list_text())
+        return EXIT_OK
+    if args.metric not in METRICS:
+        print(
+            f"analyze.py: unknown metric {args.metric!r}; run `explain` to list them",
+            file=sys.stderr,
+        )
+        return EXIT_UNREADABLE
+    if args.file is None:
+        print(explain_text(args.metric))
+        return EXIT_OK
+    loaded = _load(args.file, args.league)
+    if loaded is None:
+        return EXIT_UNREADABLE
+    box, report = loaded
+    if box is None or not report.valid:
+        print(render_text(report, args.file), file=sys.stderr)
+        return EXIT_INVALID
+    print(explain_text(args.metric, box, report))
+    return EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):  # a cp1252 console must not crash on a header
         sys.stdout.reconfigure(errors="backslashreplace")
     args = build_parser().parse_args(argv)
-    if args.command == "validate":
-        try:
-            report = validate_path(args.file, args.league)
-        except (OSError, UnicodeDecodeError) as exc:
-            reason = getattr(exc, "strerror", None) or str(exc)
-            print(f"analyze.py: cannot read {args.file}: {reason}", file=sys.stderr)
-            return EXIT_UNREADABLE
-        if args.json:
-            print(json.dumps(report.to_dict(), indent=2))
-        else:
-            print(render_text(report, args.file))
-        return EXIT_OK if report.valid else EXIT_INVALID
-    return EXIT_UNREADABLE  # pragma: no cover - argparse requires a command
+    handlers = {"validate": _validate, "analyze": _analyze, "explain": _explain}
+    return handlers[args.command](args)

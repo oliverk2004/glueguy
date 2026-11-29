@@ -73,3 +73,56 @@ def test_analyze_script_runs_from_any_directory(typo_csv, tmp_path):
     )
     assert result.returncode == EXIT_INVALID
     assert "row.made_le_attempts" in result.stdout
+
+
+# --- analyze and explain ------------------------------------------------------------------
+
+
+def test_analyze_writes_every_metric(tmp_path, capsys):
+    out = tmp_path / "analysis.json"
+    assert main(["analyze", str(DATA / "nba_api_style.csv"), "-o", str(out)]) == EXIT_OK
+    analysis = json.loads(out.read_text(encoding="utf-8"))
+    assert analysis["format"] == "glueguy/analysis-v0"
+    assert analysis["validation"]["valid"] is True
+    assert analysis["unavailable"] == {}
+    ts = analysis["metrics"]["ts_pct"]
+    assert ts["value"] == pytest.approx(11 / 19.76)
+    assert ts["inputs"] == {"p.pts": 11, "p.fga": 9, "p.fta": 2}
+    assert ts["rest"]["inputs"] == {"r.pts": 96, "r.fga": 77, "r.fta": 17}
+    assert analysis["totals"]["rest"]["pts"] == 96
+
+
+def test_analyze_refuses_invalid_input(typo_csv, capsys):
+    assert main(["analyze", str(typo_csv)]) == EXIT_INVALID
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "row.made_le_attempts" in captured.err
+
+
+def test_analyze_accept_records_that_the_input_was_invalid(typo_csv, capsys):
+    assert main(["analyze", str(typo_csv), "--accept"]) == EXIT_OK
+    analysis = json.loads(capsys.readouterr().out)
+    assert analysis["validation"]["accepted_invalid_input"] is True
+    assert analysis["validation"]["errors"] > 0
+
+
+def test_analyze_lists_unavailable_metrics_with_reasons(tmp_path, capsys):
+    path = tmp_path / "player-only.csv"
+    path.write_text("row_type,min,fgm,fga,pts\nplayer,20,3,7,6\n", encoding="utf-8")
+    assert main(["analyze", str(path), "--league", "fiba"]) == EXIT_OK
+    analysis = json.loads(capsys.readouterr().out)
+    assert analysis["metrics"]["fg_pct"]["value"] == pytest.approx(3 / 7)
+    assert analysis["unavailable"]["usg_pct"] == "needs team totals"
+
+
+def test_explain(capsys):
+    assert main(["explain"]) == EXIT_OK
+    listed = capsys.readouterr().out
+    assert "ts_pct" in listed and "blk_per100" in listed
+    assert main(["explain", "ts_pct"]) == EXIT_OK
+    assert "PTS / (2 * (FGA + 0.44 * FTA))" in capsys.readouterr().out
+    assert main(["explain", "ts_pct", str(DATA / "nba_api_style.csv")]) == EXIT_OK
+    out = capsys.readouterr().out
+    assert "player inputs (1 game(s)): PTS = 11, FGA = 9, FTA = 2" in out
+    assert "player value: 0.5567 (55.7 %)" in out
+    assert main(["explain", "no_such_metric"]) == EXIT_UNREADABLE
