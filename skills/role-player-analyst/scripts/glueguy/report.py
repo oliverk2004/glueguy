@@ -8,6 +8,9 @@ will only refer to them.
 
 from __future__ import annotations
 
+import hashlib
+import json
+
 from glueguy import __version__
 from glueguy.aggregate import pool_box
 from glueguy.inference import uncertainty
@@ -62,6 +65,35 @@ def _declarations(box: BoxScore, role, take, external) -> tuple:
         merged.update({k: v for k, v in extras["external"].items() if isinstance(v, (int, float))})
     merged.update(external or {})
     return role, take, merged
+
+
+def canonical_input(box: BoxScore, league, role, take, external) -> dict:
+    """Everything the analysis depends on, in a form that does not depend on the file format:
+    the same box score as CSV or JSON gives the same receipt."""
+    games = []
+    for game in box.games:
+        rows = []
+        for row in game.rows:
+            fields = {"row_type": row.row_type, "name": row.name, "gp": row.gp}
+            fields["min"] = row.minutes.text if row.minutes else None
+            fields.update({k: v for k, v in row.counts.items() if k not in row.derived})
+            fields.update({k: pct.text for k, pct in row.pcts.items()})
+            rows.append({k: v for k, v in fields.items() if v is not None})
+        games.append(
+            {"game": game.id, "overtimes": game.overtimes, "date": game.date, "rows": rows}
+        )
+    return {
+        "league": league,
+        "games": games,
+        "declared_role": role,
+        "take": take,
+        "external": dict(sorted(external.items())),
+    }
+
+
+def input_sha256(canonical: dict) -> str:
+    text = json.dumps(canonical, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def _supplied_percentages(box: BoxScore) -> dict[str, list[float]]:
@@ -142,6 +174,11 @@ def build_analysis(
         "role": role_result,
         "take": evaluate_take(ctx, flags),
         "elicit": elicit(flags, role_result),
+        "receipt": {
+            "glueguy": __version__,
+            "analysis_format": ANALYSIS_FORMAT,
+            "input_sha256": input_sha256(canonical_input(box, report.league, role, take, external)),
+        },
     }
 
 

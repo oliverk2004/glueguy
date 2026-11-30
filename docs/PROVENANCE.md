@@ -140,3 +140,11 @@ The rule and role texts are drafts until the maintainer approves them (ROADMAP P
 | `connector` | role | AST share, USG%, TOV% | As above. |
 | `interior` | role | REB share, 2P%, 3PAr, FTr | As above. |
 | `defensive_specialist` | role | STL and BLK shares; visibility per the Stats Manual definitions | As above. |
+
+### Rendering and distribution
+
+| Item | Source | Notes |
+|---|---|---|
+| Lint classes | SPEC F6; D-005, D-030 | `references/narrative-contract.md` documents them, and a test keeps it complete. |
+| Plugin and marketplace manifests | Claude Code documentation: plugins reference and plugin marketplaces (read 2026-11-29) | Checked with `claude plugin validate --strict` (D-029). |
+| SKILL.md format | Claude Code documentation: skills (read 2026-11-29) | Frontmatter `name` and `description`; under 500 lines. |

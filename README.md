@@ -3,7 +3,7 @@
 **A role-aware basketball stats analyst for Claude, built so you can verify it.**
 The library computes every number. Claude only interprets. The design goal: the final text cannot contain a number the library did not compute.
 
-> **Building in public.** Phases 1–3 of 8 are done, and phase 4 (rules and roles) awaits review. The input format, the validator, the metrics and their computed uncertainty exist, but there is nothing to install yet. The plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
+> **Building in public.** Phases 1–3 of 8 are done; phase 4 (rules and roles) awaits review and phase 5 (the skill itself) is being tested. A preview can be installed (below). The plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Why
 
@@ -43,6 +43,17 @@ box score (CSV / JSON / pasted table / screenshot)
 ```
 
 The runtime is the Python standard library only, so the same code runs in Claude Code, claude.ai (as an uploaded skill), the Claude API's code-execution container and the browser (Pyodide).
+
+## Install (preview)
+
+In Claude Code:
+
+```
+/plugin marketplace add oliverk2004/glueguy
+/plugin install glueguy@glueguy
+```
+
+For claude.ai, build the skill zip with `python tools/build_skill_zip.py` and upload `dist/role-player-analyst.zip` as a custom skill. The scripts use only the Python standard library.
 
 ## Project docs
 

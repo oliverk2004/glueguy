@@ -145,3 +145,17 @@ def test_analyze_with_role_take_and_external(capsys):
     assert (
         main(["analyze", str(DATA / "nba_api_style.csv"), "--external", "ortg"]) == EXIT_UNREADABLE
     )
+
+
+def test_render_command(tmp_path, capsys):
+    analysis = tmp_path / "analysis.json"
+    assert main(["analyze", str(DATA / "nba_api_style.csv"), "-o", str(analysis)]) == EXIT_OK
+    bad, good = tmp_path / "bad.md", tmp_path / "good.md"
+    bad.write_text("He made 2 of 5 threes.\n", encoding="utf-8")
+    good.write_text("3P% {fg3_pct}, {fg3_pct.wep} [F:small_sample_rate].\n", encoding="utf-8")
+    assert main(["render", str(analysis), str(bad)]) == EXIT_INVALID
+    out = capsys.readouterr().out
+    assert "LINT digit" in out and "LINT missing_high_rule" in out
+    assert main(["render", str(analysis), str(good), "--lang", "fi"]) == EXIT_OK
+    assert "3P% 40,0 %, yhtä todennäköistä kuin epätodennäköistä [1]." in capsys.readouterr().out
+    assert main(["render", str(tmp_path / "missing.json"), str(good)]) == EXIT_UNREADABLE

@@ -1,0 +1,12 @@
+{
+  "name": "glueguy",
+  "owner": { "name": "Oliver Kandén" },
+  "description": "glueguy: a verifiable, role-aware basketball stats analyst for Claude.",
+  "plugins": [
+    {
+      "name": "glueguy",
+      "source": "./skills/role-player-analyst",
+      "description": "Box-score analysis for role players, with every number computed by code."
+    }
+  ]
+}

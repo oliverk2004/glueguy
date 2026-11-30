@@ -133,3 +133,17 @@ The Jeffreys prior is nearly flat: it does not know that a true 45 % three-point
 - A take's topics come from the keyword lists. A take about defense or plus-minus allows only "can't tell from a box score" or "misleading frame", because the box score does not see most of it. So does a shooting or efficiency take while `small_sample_rate` fires.
 - Otherwise all four verdicts are allowed, and the narrative chooses one (P5).
 - Context questions: at most three, from fired rules with high severity first, then the declared role. In non-interactive runs they are listed under "Context that would change this" (SPEC F5).
+
+## D-027: Finnish probability words (2026-11-29, for the maintainer to review)
+`render --lang fi` writes decimal commas and Finnish words for the seven bands of D-020: lähes varmaa, erittäin todennäköistä, todennäköistä, yhtä todennäköistä kuin epätodennäköistä, epätodennäköistä, erittäin epätodennäköistä, lähes varmasti ei. P5's done-criterion includes a Finnish answer in claude.ai, so these came forward from the v0.2 EN+FI vocabulary. The maintainer, a native speaker, reviews them.
+
+## D-028: The skill zip carries JSON copies of the data files (2026-11-29)
+The documentation does not state the Python version of claude.ai's code execution, and `tomllib` (3.11) is the runtime's only newer requirement. `tools/build_skill_zip.py` therefore adds a JSON copy of each TOML file, and `glueguy/datafile.py` reads it when `tomllib` cannot be imported, so the skill runs on Python 3.10 too. The TOML files stay the only source; the copies are written at build time and never committed. The zip holds one folder, `role-player-analyst/`, without the evals or the plugin manifest.
+
+## D-029: The plugin root is the skill folder (2026-11-29)
+The marketplace (`.claude-plugin/marketplace.json` at the repository root) lists the plugin with `"source": "./skills/role-player-analyst"`, and `plugin.json` sits in that folder. An installed plugin then carries only the skill: no tests, no docs, no CLAUDE.md, which `claude plugin validate --strict` flags at a plugin root. The skill loads as `glueguy:role-player-analyst`. A relative source must start with `./` (Claude Code plugin marketplace documentation).
+
+## D-030: What the linter allows, and the certainty ban (2026-11-29)
+- **Allowed digits:** ISO dates, jersey numbers (`#14`), numbered list markers, and the names of statistics and units (3P%, 2PA, 3-point, per 40, and-1). A number inside quotes is allowed only when the quoted passage is in the user's take, so a number cannot be smuggled in as a "quote".
+- **The certainty ban:** while `small_sample_rate` or `small_minutes_extrapolation` is active, words of certainty in English and Finnish are rejected. So is a `.wep` placeholder of a flagged metric that would render "almost certain" or "almost certainly not", which closes the D-023 gap: the computed words cannot oversell a flagged sample.
+- The rule-citation checks use the fired flags of the analysis, so a draft cannot cite a rule that did not fire, and it must cite every high-severity rule that did.

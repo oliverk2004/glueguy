@@ -3,11 +3,13 @@
     python analyze.py validate <file> [--league L] [--json]
     python analyze.py analyze  <file> [--league L] [-o analysis.json] [--accept]
     python analyze.py explain  [<metric> [<file>]] [--league L]
+    python analyze.py render   <analysis.json> [<draft.md>] [--lang en|fi]
 
 Exit codes:
     0  the input is consistent (warnings allowed): analysis may follow
     2  the input is inconsistent: show the findings and ask the user; do not analyse
-       (`analyze --accept` analyses anyway, and the analysis records that it did)
+       (`analyze --accept` analyses anyway, and the analysis records that it did);
+       for `render`: the draft has lint errors
     1  the file could not be read, or the command was wrong
 """
 
@@ -21,8 +23,10 @@ from pathlib import Path
 from glueguy import __version__
 from glueguy.checks import CHECKS
 from glueguy.metrics import METRICS
+from glueguy.render import render as render_draft
 from glueguy.report import build_analysis, explain_text, list_text
 from glueguy.validate import Report, load_and_validate
+from glueguy.wording import LANGUAGES
 
 EXIT_OK, EXIT_UNREADABLE, EXIT_INVALID = 0, 1, 2
 
@@ -69,6 +73,14 @@ def build_parser() -> argparse.ArgumentParser:
     explain.add_argument("metric", nargs="?", help="a metric id; leave out to list them")
     explain.add_argument("file", nargs="?", help="a box score to show the inputs used")
     explain.add_argument("--league", help=league_help)
+
+    render = commands.add_parser(
+        "render", help="lint a draft, then fill its placeholders and footnotes"
+    )
+    render.add_argument("analysis", help="analysis.json written by `analyze`")
+    render.add_argument("draft", nargs="?", help="the draft (default: standard input)")
+    render.add_argument("--lang", choices=LANGUAGES, default="en", help="language of the text")
+    render.add_argument("--json", action="store_true", help="print lint errors as JSON")
     return parser
 
 
@@ -160,6 +172,30 @@ def _analyze(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _render(args: argparse.Namespace) -> int:
+    try:
+        analysis = json.loads(Path(args.analysis).read_text(encoding="utf-8"))
+        if args.draft:
+            draft = Path(args.draft).read_text(encoding="utf-8")
+        else:
+            draft = sys.stdin.buffer.read().decode("utf-8-sig")
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        print(f"analyze.py: cannot read the analysis or the draft: {exc}", file=sys.stderr)
+        return EXIT_UNREADABLE
+    text, errors = render_draft(draft, analysis, args.lang)
+    if errors:
+        if args.json:
+            print(json.dumps([error.to_dict() for error in errors], indent=2))
+        else:
+            for error in errors:
+                where = f"line {error.line}, col {error.column}" if error.line else "draft"
+                print(f"LINT {error.kind:20} {where}: {error.text}  {error.message}")
+            print(f"render: {len(errors)} lint error(s); fix the draft and render again")
+        return EXIT_INVALID
+    sys.stdout.write(text)
+    return EXIT_OK
+
+
 def _explain(args: argparse.Namespace) -> int:
     if args.metric is None:
         print(list_text())
@@ -185,8 +221,14 @@ def _explain(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    if hasattr(sys.stdout, "reconfigure"):  # a cp1252 console must not crash on a header
-        sys.stdout.reconfigure(errors="backslashreplace")
+    for stream in (sys.stdout, sys.stderr):  # UTF-8 everywhere, also into a Windows pipe
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     args = build_parser().parse_args(argv)
-    handlers = {"validate": _validate, "analyze": _analyze, "explain": _explain}
+    handlers = {
+        "validate": _validate,
+        "analyze": _analyze,
+        "explain": _explain,
+        "render": _render,
+    }
     return handlers[args.command](args)

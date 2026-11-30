@@ -69,10 +69,13 @@ One phase at a time (`/phase <n>`). A phase is done when its done-criteria pass.
 → **Status 2026-11-29:** the meta-tests pass. The texts and thresholds (D-024 to D-026) are drafts awaiting the maintainer's approval.
 
 ## P5 — Render, SKILL.md, plugin
-- [ ] Placeholders, footnotes, receipt; the linter covers every error class (SPEC F6)
-- [ ] `SKILL.md` (~150 lines) and references; `plugin.json` and `marketplace.json`; zip build for claude.ai
+- [x] Placeholders, footnotes, receipt; the linter covers every error class (SPEC F6)
+- [x] `SKILL.md` (~150 lines) and references; `plugin.json` and `marketplace.json`; zip build for claude.ai
+- [ ] The plugin installs from the GitHub marketplace (after the merge to `main`)
+- [ ] The zip works in claude.ai: CSV, screenshot and Finnish (maintainer's test)
 
 **Done when:** the linter catches every error class, the plugin installs from the GitHub marketplace, and the zip works in claude.ai (CSV, screenshot, Finnish).
+→ **Status 2026-11-29:** the linter catches all six error classes, and `claude plugin validate --strict` passes for the plugin and the marketplace. The zip runs from an extracted folder, also without `tomllib`. Still open: the install from GitHub and the claude.ai test.
 
 ## P6 — Real NBA cases
 - [ ] `research/fetch_nba.py` and `research/find_traps.py` → candidates → the maintainer verifies them → fixtures with provenance headers (or the D-009 fallback)
