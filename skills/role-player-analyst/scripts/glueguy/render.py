@@ -189,6 +189,20 @@ def _quoted_from_user(line: str, take: str) -> list[tuple[int, int]]:
     return spans
 
 
+def _sounds_settled(attr: str, analysis: dict, metric: str) -> bool:
+    """Whether a computed word or number would present a flagged sample as settled: an
+    "almost certain" band, a probability in those bands, or no more attempts needed. The flat
+    prior believes tiny samples (D-023), so these come out on 5/6 and 6/6 (D-030, D-033)."""
+    vs = analysis["metrics"][metric].get("vs_rest") or {}
+    if attr in ("wep", "wep_below"):
+        return vs.get(attr) in CERTAIN_BANDS
+    if attr == "prob":
+        return vs.get("wep") in CERTAIN_BANDS
+    if attr == "more":
+        return (vs.get("more") or {}).get("attempts") == 0
+    return False
+
+
 def lint(draft: str, analysis: dict, lang: str = "en") -> list[LintError]:
     errors: list[LintError] = []
     fired = _fired(analysis)
@@ -212,13 +226,7 @@ def lint(draft: str, analysis: dict, lang: str = "en") -> list[LintError]:
                 add(problem.kind, match, str(problem))
                 continue
             head, _, attr = key.partition(".")
-            certain = (
-                small
-                and attr in ("wep", "wep_below")
-                and head in flagged_metrics
-                and analysis["metrics"][head]["vs_rest"][attr] in CERTAIN_BANDS
-            )
-            if certain:
+            if small and head in flagged_metrics and _sounds_settled(attr, analysis, head):
                 message = f"{{{key}}} says {words!r} while {active} is active: give the interval"
                 add("certainty_word", match, message)
         for match in CITATION.finditer(line):

@@ -108,6 +108,39 @@ def test_certainty_through_a_placeholder_is_caught():
     assert "certainty_word" in kinds(draft, analysis)
 
 
+PERFECT = (  # 6/6 from three: flagged since D-033, though its interval is only 19 points wide
+    "row_type,min,fgm,fga,fg3m,fg3a,ftm,fta,pts\n"
+    "player,20,6,6,6,6,0,0,18\n"
+    "team,240,30,70,15,44,10,14,85\n"
+)
+
+
+@pytest.mark.parametrize("attr", ["wep", "prob", "more"])
+def test_a_flagged_sample_cannot_sound_settled_in_numbers_either(attr):
+    """6/6 gives prob 1.00 and 0 more attempts under the flat prior (D-023); with the flag
+    active, those numbers oversell it as much as "almost certain" does (D-033)."""
+    analysis = analysis_of_text(PERFECT)
+    assert analysis["validation"]["valid"]
+    vs = analysis["metrics"]["fg3_pct"]["vs_rest"]
+    assert vs["wep"] == "almost certain" and vs["more"]["attempts"] == 0
+    draft = "Above the rest: {fg3_pct." + attr + "}." + CITE
+    assert "certainty_word" in kinds(draft, analysis)
+
+
+def test_strong_evidence_may_sound_settled():
+    """The overhedge control: 160/180 free throws is not flagged, so prob and wep stand."""
+    text = (
+        "row_type,gp,min,fgm,fga,fg3m,fg3a,ftm,fta,pts\n"
+        "player,20,600,90,200,20,60,160,180,360\n"
+        "team,20,4800,800,1700,240,700,350,480,2190\n"
+    )
+    analysis = analysis_of_text(text)
+    assert analysis["validation"]["valid"]
+    assert analysis["metrics"]["ft_pct"]["vs_rest"]["wep"] == "almost certain"
+    draft = "He is {ft_pct.wep} better at the line, {ft_pct.prob}." + CITE
+    assert "certainty_word" not in kinds(draft, analysis)
+
+
 def test_finnish_certainty_words():
     assert "certainty_word" in kinds("Hän on selvästi eliittiheittäjä." + CITE)
 

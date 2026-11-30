@@ -214,3 +214,45 @@ def test_elicit_asks_at_most_three_high_severity_first():
 )
 def test_plus_minus_numbers(text, found):
     assert ("plus_minus" in take_topics(text)) is found
+
+
+def line_of(made: int, attempts: int, metric: str = "fg3_pct") -> dict:
+    """A binomial metric as analysis.json holds it: value, Jeffreys interval and inputs."""
+    from glueguy.uncertainty import jeffreys_interval
+
+    found = jeffreys_interval(made, attempts)
+    made_name, attempts_name = METRICS[metric].binomial
+    return {
+        "value": made / attempts,
+        "interval": {"lo": found.lo, "hi": found.hi, "level": found.level},
+        "inputs": {f"p.{made_name}": float(made), f"p.{attempts_name}": float(attempts)},
+    }
+
+
+@pytest.mark.parametrize("made, attempts", [(6, 6), (8, 8), (10, 10), (0, 6), (0, 12), (38, 39)])
+def test_small_sample_rate_holds_at_the_edges(made, attempts):
+    """A perfect or empty line has a narrow interval only because the rate sits at the edge
+    (D-033): 6/6 used to pass as a settled shooter."""
+    rule = all_rules()["small_sample_rate"]
+    fired = _check(rule, ctx(metrics={"fg3_pct": line_of(made, attempts)}))
+    assert fired is not None and fired[0] == ["fg3_pct"]
+    assert f"on {attempts} attempts" in fired[1]
+
+
+@pytest.mark.parametrize(
+    "made, attempts, metric",
+    [(160, 180, "ft_pct"), (40, 40, "fg3_pct"), (150, 400, "fg3_pct"), (0, 60, "fg3a_rate")],
+)
+def test_small_sample_rate_quiet_on_enough_attempts(made, attempts, metric):
+    rule = all_rules()["small_sample_rate"]
+    assert _check(rule, ctx(metrics={metric: line_of(made, attempts, metric)})) is None
+
+
+def test_the_attempt_floor_follows_from_the_width():
+    """The rule's only number is the width; the attempts it implies are computed (D-033)."""
+    from glueguy.uncertainty import jeffreys_interval
+
+    width = all_rules()["small_sample_rate"]["condition"]["width"]
+    floor = next(n for n in range(1, 200) if jeffreys_interval(n / 2, n).hi
+                 - jeffreys_interval(n / 2, n).lo <= width)  # fmt: skip
+    assert floor == 40

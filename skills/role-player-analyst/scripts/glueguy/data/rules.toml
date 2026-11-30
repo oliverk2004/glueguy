@@ -23,10 +23,10 @@ severity = "high"
 status = "draft"
 condition = { kind = "interval_wider_than", width = 0.20 }
 metrics = ["fg_pct", "fg2_pct", "fg3_pct", "ft_pct", "fg3a_rate"]
-interpretation = "This rate rests on few attempts: its 80 % interval is wider than 20 percentage points, so it cannot separate a good shooter from an average one. Say the interval with the number, and do not call the player a shooter, elite or poor, on this sample."
+interpretation = "This rate rests on few attempts: on this many attempts, an 80 % interval is more than 20 percentage points wide, so it cannot separate a good shooter from an average one. A perfect or an empty line is no exception: its interval looks narrow only because the rate sits at the edge. Say the interval with the number, and do not call the player a shooter, elite or poor, on this sample."
 film_checks = ["Shot quality: were the makes open catch-and-shoot looks or contested, late-clock shots?", "Is the shot diet (spot-ups, corners, pull-ups) the one the role will keep giving him?"]
 questions = ["Are these all the games he played this season, or a hot or cold stretch?"]
-sources = ["Jeffreys interval: Brown, Cai & DasGupta (2001)", "D-006, D-023"]
+sources = ["Jeffreys interval: Brown, Cai & DasGupta (2001)", "D-006, D-023, D-033"]
 
 [small_minutes_extrapolation]
 severity = "high"

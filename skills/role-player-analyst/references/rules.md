@@ -8,7 +8,7 @@ A rule fires on computed values or on what a take is about, and adds an interpre
 
 **Fires when:** kind = interval_wider_than, width = 0.2
 
-This rate rests on few attempts: its 80 % interval is wider than 20 percentage points, so it cannot separate a good shooter from an average one. Say the interval with the number, and do not call the player a shooter, elite or poor, on this sample.
+This rate rests on few attempts: on this many attempts, an 80 % interval is more than 20 percentage points wide, so it cannot separate a good shooter from an average one. A perfect or an empty line is no exception: its interval looks narrow only because the rate sits at the edge. Say the interval with the number, and do not call the player a shooter, elite or poor, on this sample.
 
 **Film checks:**
 - Shot quality: were the makes open catch-and-shoot looks or contested, late-clock shots?
@@ -17,7 +17,7 @@ This rate rests on few attempts: its 80 % interval is wider than 20 percentage p
 **Context questions:**
 - Are these all the games he played this season, or a hot or cold stretch?
 
-**Sources:** Jeffreys interval: Brown, Cai & DasGupta (2001); D-006, D-023
+**Sources:** Jeffreys interval: Brown, Cai & DasGupta (2001); D-006, D-023, D-033
 
 ## Rule `small_minutes_extrapolation` (high, draft)
 

@@ -42,7 +42,7 @@ The draft is rejected, with line and column, for:
 | `unavailable_metric` | a placeholder for a value the data cannot support (see `unavailable`) |
 | `rule_not_fired` | a citation of a rule that did not fire |
 | `missing_high_rule` | a high-severity rule fired and is not cited |
-| `certainty_word` | a word of certainty (clearly, certain, elite, proves, definitely; selvästi, varma, kiistatta, eliitti) while `small_sample_rate` or `small_minutes_extrapolation` is active, or a `.wep` placeholder of a flagged metric that would say "almost certain" |
+| `certainty_word` | a word of certainty (clearly, certain, elite, proves, definitely; selvästi, varma, kiistatta, eliitti) while `small_sample_rate` or `small_minutes_extrapolation` is active, or a placeholder of a flagged metric that would sound settled: a `.wep` saying "almost certain" or "almost certainly not", a `.prob` in those bands, or a `.more` of zero |
 
 Digits that are not statistics are allowed: ISO dates (`2026-11-14`), jersey numbers (`#14`),
 numbered list markers, the names of statistics and units (3P%, 2PA, 3-point, per 40), and
