@@ -54,3 +54,15 @@ _(Draft by Claude; rewrite in your own words.)_
 - **The certainty ban had to reach the computed words.** Otherwise `{fg3_pct.wep}` could still print "almost certain" on a six-attempt sample (D-023).
 - **Windows pipes are cp1252.** The CLI now reads and writes UTF-8 explicitly, or Finnish text and en dashes arrive garbled.
 - **A plugin at the repository root ships everything.** Pointing the marketplace at the skill folder ships only the skill, and `claude plugin validate --strict` passes.
+
+## P6 — Real NBA cases (2026-11-30, waiting for verification)
+_(Draft by Claude; rewrite in your own words.)_
+- **Two requests are enough.** LeagueGameLog with player rows and with team rows gives every player's line and both teams' totals for each game. That is exactly privacy-minimal input, so no per-game box-score requests are needed.
+- **The search asks glueguy, not itself.** It only adds up counts. Each candidate's rates, intervals and fired rules come from `build_analysis`, so a case is chosen only if the skill would flag it the same way.
+- **One bad line should not cost a season.** Invalid games are left out and counted, and a hot stretch may not cross one.
+- **The column names matched.** The 2025-26 response has exactly the columns nba_api declares and the tests assumed. A required field without a column would still stop the conversion.
+- **Real box scores passed validation.** All 26,651 player games of 582 players passed every check, with no false alarm from the identities. The data is clean, too: whole minutes for players, team minutes of only 240, 265 or 290, and empty cells only in percentages without attempts.
+- **Real data found a hole in the guardrail.** `small_sample_rate` fired on 5/6 but not on 6/6, because the interval narrows at 100 % (D-033). The search hid the hole at first, since it dropped every candidate the rule did not flag. Now it reports such cases as missed. The lesson: a search that filters on the thing under test cannot find that thing's failures.
+- **The certainty ban needed numbers too.** On 6/6, `.prob` said 1.00 and `.more` said 0. A ban on words alone left the same claim open in digits.
+- **An analysis takes about half a second.** Most of the time goes to the exact scan in `attempts_to_confidence`, about 70 ms per metric. A season of about 550 players therefore takes 4–5 minutes. That is fine once a season, but league-wide work in v0.2 may want it faster.
+- **New channels, same terms.** MCP servers and wrappers for NBA data reach the same sources, so they do not change D-009.

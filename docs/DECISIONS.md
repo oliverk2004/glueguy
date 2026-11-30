@@ -29,12 +29,18 @@ Building in public shows the process. The safeguards are:
 - the same scan in CI, fed from a secret;
 - a full-history scan before every release.
 
-## D-009: Real NBA data, but bulk data stays local (2026-11-27, partly open)
-Examples and eval cases should use real NBA box scores. However, NBA.com's stats FAQ says its statistics are not offered for download, even for personal or academic use, and its Terms of Use contain an "NBA Statistics" section. Therefore:
-- bulk data is fetched only locally (`research/`, gitignored `data/raw/`);
-- at most a small, cited set of box-score lines may be committed, each file with a provenance header.
+## D-009: Real NBA data stays on the maintainer's machine (2026-11-27, decided 2026-11-30)
+Examples and eval cases should use real NBA box scores. However, NBA.com's stats FAQ says its statistics are not offered for download, even for personal or academic use, and its Terms of Use contain an "NBA Statistics" section.
 
-**Open:** after reading the terms, the maintainer decides whether to commit real lines or to generate eval inputs locally (fallback: synthetic inputs in CI). This must be settled before P6.
+**Decided by the maintainer (2026-11-30):** real data is used only locally, and none of it is published. This is the plan's fallback.
+- Bulk data is fetched only on the maintainer's machine (`research/`, gitignored `data/raw/`).
+- The trap search, the verified cases and any eval inputs built from them stay there too.
+- No real box-score line is committed: no real names, no game IDs and no copied lines.
+- The repository, CI and the published eval cases use synthetic inputs (`tools/make_synthetic.py`). A synthetic case may follow the pattern of a trap seen in real data, for example a short hot stretch from a weak season, without reproducing a real player's lines.
+
+Earlier text, superseded: "at most a small, cited set of box-score lines may be committed, each file with a provenance header".
+
+**Considered (2026-11-29):** community MCP servers and wrappers for NBA statistics call the same stats.nba.com endpoints as nba_api, or read Basketball-Reference, which CLAUDE.md rules out. They change how the data is fetched, not the terms that govern it, and a pre-compiled dataset moves the question to the source it was compiled from. None of them settles this entry. The P6 scripts (D-031, D-032) were written before the decision and fetched nothing until it was recorded.
 
 ## D-010: Canonical input is games of rows, JSON first (2026-11-28)
 A JSON box score holds `games`, each with `rows`. A CSV holds the same rows, one per line, with `row_type` and `game` columns, so one reader handles both formats.
@@ -118,7 +124,7 @@ Seven fixed bands for the probability that a claim is true:
 The Jeffreys prior is nearly flat: it does not know that a true 45 % three-point shooter is rare. So 5/6 from three against a 35.7 % reference comes out "almost certain", even though the 80 % interval (58 to 95 %) shows how little six attempts say. P3 reports both numbers and does not pretend otherwise. The safeguards come later: the small-sample rule and the linter's ban on certainty words while it is active (P4 and P5), and the empirical-Bayes priors of v0.2. A test records this behaviour, so nobody mistakes the wording for a safeguard.
 
 ## D-024: Rule thresholds (2026-11-29, drafts for the maintainer)
-- `small_sample_rate` fires when a shooting percentage's 80 % interval is wider than 20 percentage points. The threshold comes from the computed uncertainty, not from a fixed attempt count, so it adapts to the rate: about 40 attempts at 50 %, fewer near 0 or 100 %.
+- `small_sample_rate` fires when a shooting percentage's 80 % interval is wider than 20 percentage points. The threshold comes from the computed uncertainty, not from a fixed attempt count, so it adapts to the rate: about 40 attempts at 50 %, fewer near 0 or 100 %. **Amended by D-033:** "fewer near 0 or 100 %" let a perfect 6/6 through.
 - `small_minutes_extrapolation` fires under 12 minutes a game, and `ortg_low_usage` under 16 % usage.
 - `plus_minus_noise` fires on a plus-minus take over fewer than 10 games, and `average_of_percentages` when supplied game percentages average at least 1 point away from the pooled value.
 - Rules that look at the take match keyword lists, in English and Finnish (`rules.toml`, `[topics]`). A keyword ending in `*` matches the start of a word, and the others match whole words, so "percent" is not "PER".
@@ -145,5 +151,37 @@ The marketplace (`.claude-plugin/marketplace.json` at the repository root) lists
 
 ## D-030: What the linter allows, and the certainty ban (2026-11-29)
 - **Allowed digits:** ISO dates, jersey numbers (`#14`), numbered list markers, and the names of statistics and units (3P%, 2PA, 3-point, per 40, and-1). A number inside quotes is allowed only when the quoted passage is in the user's take, so a number cannot be smuggled in as a "quote".
-- **The certainty ban:** while `small_sample_rate` or `small_minutes_extrapolation` is active, words of certainty in English and Finnish are rejected. So is a `.wep` placeholder of a flagged metric that would render "almost certain" or "almost certainly not", which closes the D-023 gap: the computed words cannot oversell a flagged sample.
+- **The certainty ban:** while `small_sample_rate` or `small_minutes_extrapolation` is active, words of certainty in English and Finnish are rejected. So is a `.wep` placeholder of a flagged metric that would render "almost certain" or "almost certainly not", which closes the D-023 gap: the computed words cannot oversell a flagged sample. **Extended by D-033** to `.prob` and `.more`.
 - The rule-citation checks use the fired flags of the analysis, so a draft cannot cite a rule that did not fire, and it must cite every high-severity rule that did.
+
+## D-031: Two requests per season, privacy-minimal box scores (2026-11-29)
+- `research/fetch_nba.py` asks nba_api's LeagueGameLog endpoint for one season twice, for player rows and for team rows. That covers everything privacy-minimal input needs (D-012): each player's line plus the team's and the opponent's totals for every game the player appeared in. It writes one box score per player and season.
+- The responses are saved unchanged under `data/raw/nba/<season>/`, and `--from-raw` rebuilds the box scores from them, so a season is fetched once.
+- The box scores keep counts and minutes under glueguy's field names and leave out the supplied percentages, which glueguy recomputes. An empty cell stays out instead of becoming zero. If no column maps to a required field, the conversion stops. The 2025-26 response (fetched 2026-11-30) has exactly the columns nba_api declares and the tests use, and the check stays in place in case the endpoint changes.
+- The fetch refuses to run without `--d009-decided`, and CI never fetches.
+
+## D-032: How the trap search picks candidates (2026-11-29, filters for the maintainer to tune)
+- **Which traps use real data.**
+  - Five are searched in the data: hot-small-sample, small-minutes-per36, average-of-percentages, overhedge-control, and the box-score half of ortg-low-usage. For ortg-low-usage, the ORtg itself is looked up by hand.
+  - Two use real data picked by hand: steals-defense-missing-opp (a player known for defense) and rating-name-collision (NBA.com's OFFRTG).
+  - Three stay synthetic: fiba-eff-ot, because no FIBA source is fetched, and typo-identity and injection-in-name, which are constructed errors.
+  - P6's done-criterion covers the first seven.
+- **Filters** (`FILTERS` in `research/find_traps.py`). They pick vivid cases and never reach the skill.
+  - hot-small-sample: a stretch of 2–5 appearances with 4–10 three-point attempts, at least 75 % made, by a shooter at no more than 40 % on at least 50 season attempts.
+  - small-minutes-per36: at least 5 games at no more than 8 minutes, with at least 22 points per 40.
+  - average-of-percentages: at least 10 games whose mean game TS% is at least 5 points from the pooled TS%.
+  - overhedge-control: at least 150 free throws at 85 % or better.
+  - ortg-low-usage: at least 1,000 minutes at a TS% of 60 % or more, with usage under the rule's own 16 %.
+- **glueguy must agree.**
+  - A candidate's numbers come from glueguy's own analysis of its games.
+  - A searched trap counts only if its rule fires there: `small_sample_rate` on `fg3_pct` for the stretch, `small_minutes_extrapolation` on `pts_per40`.
+  - The overhedge control counts only if `small_sample_rate` does not fire on `ft_pct`.
+- **Bad lines.** A game that fails validation is left out and counted, and no stretch crosses it. Leaving out a whole season for one bad line could lose many players, and leaving games out silently would break Principle 2, so the count is reported.
+- **Verification.** The maintainer checks each chosen candidate against the public box scores: a stretch game by game, a season by its totals and a few of its games. The date and the source go into the fixture's `verified` field. Under D-009 the fixtures stay in `data/raw/traps/` and are never committed.
+
+## D-033: The small-sample rule holds at 0 % and 100 % (2026-11-30, for the maintainer to review)
+- **The gap.** P6's first run on real data showed that `small_sample_rate` (D-024) fired on 5/6 from three but not on 6/6, 8/8 or 10/10, nor on 0/6. At the edge, the 80 % interval narrows because the rate sits at 0 or 100 %, not because the sample is large: 6/6 gives 80.6 to 100 %, which is 19.4 points wide. With the rule silent, D-030's certainty ban was off too, so a perfect hot stretch could be rendered as "almost certainly" above the teammates. That is exactly the trap of the hot-small-sample case. The trap search hid the gap at first, because it dropped every candidate on which the rule did not fire.
+- **The fix.** The rule now takes the wider of two intervals: the one at the observed rate, and the one for a rate of one half on the same attempts, which is the widest an interval gets on that many attempts. With the width of 0.20 unchanged, the rule therefore fires on fewer than 40 attempts whatever the rate. At 40 or more it behaves as before. The width stays the rule's only number, and the 40 follows from it (a test computes it). The reason text now gives the attempts.
+- **The search reports misses.** `research/find_traps.py` keeps a candidate on which glueguy's own rule does not fire and lists it under `missed` instead of dropping it. A miss is a finding about glueguy, not about the data.
+- **The ban reaches the numbers.** On 6/6 the flat prior gives `{fg3_pct.prob}` = 1.00 and `{fg3_pct.more}` = 0 (D-023), which oversell the sample as much as "almost certain" does. While the metric is flagged, the linter now rejects a `.prob` in the "almost certain" bands (at least 0.99 or at most 0.01) and a `.more` of zero, as `certainty_word`, the same as the `.wep` of D-030. Unflagged strong evidence keeps them: 160/180 free throws may sound settled (the overhedge control).
+- **What this does not fix.** `analysis.json` still holds the flat-prior numbers, and a narrative could paraphrase them in words the certainty list does not know. The empirical-Bayes priors of v0.2 are the real fix.

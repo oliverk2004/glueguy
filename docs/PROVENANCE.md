@@ -17,11 +17,15 @@ Every committed data file declares its source. `tools/check_provenance.py` check
 
 Bulk data is never committed (`data/raw/` is gitignored), and no non-public data of any kind is used.
 
-### NBA data (decision pending, see D-009)
+### NBA data (D-009: local use only)
 
 - The NBA.com/Stats FAQ states that its statistics are not available for download, including for academic or personal use. The NBA.com Terms of Use contain a section titled "NBA Statistics".
 - `nba_api` (community-maintained, not affiliated with the NBA) is used only in local research scripts and is pinned in the `research` extra.
+- Under D-009, real NBA data is used only on the maintainer's machine. No `public-record` data file is committed; the published eval cases and CI use synthetic inputs.
 - Basketball-Reference and Sports-Reference are not scraped.
+- `research/fetch_nba.py` uses nba_api's LeagueGameLog endpoint, two requests per season (D-031). The 2025-26 response (fetched 2026-11-30) has exactly the columns nba_api 1.12.0 declares, and the conversion refuses a response whose columns do not cover the required fields.
+- `research/find_traps.py` searches for the traps of the eval plan (SPEC F8, ROADMAP P7). Its filters are judgment calls (D-032), and every number in a candidate comes from glueguy's own analysis.
+- The maintainer verifies chosen candidates by hand against the official box scores or the player's public season page, and records the date and source in the fixture (`_provenance.verified`).
 - Takedown: if you represent a rights holder and want a file removed, please open an issue.
 
 ## Rulebooks and manuals
@@ -126,7 +130,7 @@ The rule and role texts are drafts until the maintainer approves them (ROADMAP P
 
 | ID | Kind | Source | Notes |
 |---|---|---|---|
-| `small_sample_rate` | rule | Jeffreys interval (Brown, Cai & DasGupta 2001); D-006, D-023 | Fires on a computed 80 % interval wider than 20 points. |
+| `small_sample_rate` | rule | Jeffreys interval (Brown, Cai & DasGupta 2001); D-006, D-023 | Fires when the 80 % interval, at the observed rate or at one half on the same attempts, is wider than 20 points, so below 40 attempts at any rate (D-033). |
 | `small_minutes_extrapolation` | rule | B-Ref glossary: Per 36 Minutes (verified); Kubatko et al. (2007) | Fires under 12 minutes a game. |
 | `ortg_low_usage` | rule | Oliver, D. (2004). *Basketball on Paper*; B-Ref glossary: ORtg | Fires on a given ORtg with usage under 16 %. |
 | `composite_volume_bias` | rule | Berri, D. J., Schmidt, M. B., & Brook, S. L. (2006). *The Wages of Wins*; B-Ref glossary: GmSc (verified) | Fires on a cited composite rating. |
@@ -145,6 +149,6 @@ The rule and role texts are drafts until the maintainer approves them (ROADMAP P
 
 | Item | Source | Notes |
 |---|---|---|
-| Lint classes | SPEC F6; D-005, D-030 | `references/narrative-contract.md` documents them, and a test keeps it complete. |
+| Lint classes | SPEC F6; D-005, D-030, D-033 | `references/narrative-contract.md` documents them, and a test keeps it complete. |
 | Plugin and marketplace manifests | Claude Code documentation: plugins reference and plugin marketplaces (read 2026-11-29) | Checked with `claude plugin validate --strict` (D-029). |
 | SKILL.md format | Claude Code documentation: skills (read 2026-11-29) | Frontmatter `name` and `description`; under 500 lines. |

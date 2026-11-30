@@ -16,7 +16,7 @@ One phase at a time (`/phase <n>`). A phase is done when its done-criteria pass.
 - [x] `CLAUDE.md`, `/phase` command, docs (SPEC, ROADMAP, DECISIONS, PROVENANCE, IDEAS, LEARNING_LOG)
 - [x] Hooks for forbidden files, provenance headers and the denylist (content, file names, commit messages), with end-to-end tests
 - [x] Repository public on GitHub, `DENYLIST` secret set
-- [ ] Data decision recorded (D-009), by the maintainer before P6
+- [x] Data decision recorded (D-009), by the maintainer before P6: real data stays local (2026-11-30)
 
 **Done when:** the hook blocks a denylisted term and a CSV without a provenance header, CI is green, and the repository is public.
 → **Status 2026-11-27:** done. The hook blocked both test cases in this repository, 31 tests pass, and CI is green on Ubuntu/3.11 and Windows/3.14 with the privacy scan active. The D-009 data decision is still open and is due before P6.
@@ -78,9 +78,16 @@ One phase at a time (`/phase <n>`). A phase is done when its done-criteria pass.
 → **Status 2026-11-29:** the linter catches all six error classes, and `claude plugin validate --strict` passes for the plugin and the marketplace. The zip runs from an extracted folder, also without `tomllib`. Still open: the install from GitHub and the claude.ai test.
 
 ## P6 — Real NBA cases
-- [ ] `research/fetch_nba.py` and `research/find_traps.py` → candidates → the maintainer verifies them → fixtures with provenance headers (or the D-009 fallback)
+- [x] `research/fetch_nba.py` and `research/find_traps.py`, tested without the network (D-031, D-032)
+- [x] D-009 recorded; a season fetched locally and searched (2025-26)
+- [ ] The maintainer verifies the candidates → local fixtures with provenance headers (D-009: never committed)
 
 **Done when:** every trap that uses real data has at least one verified case.
+→ **Status 2026-11-30:** the 2025-26 regular season is fetched and searched on the maintainer's machine (D-009).
+- All 26,651 player games of 582 players validate.
+- Each of the five searched traps has candidates, and `data/raw/traps/VERIFY.md` lists the figures to check.
+- The first run exposed a gap in `small_sample_rate`: a perfect 6/6 did not fire it. It is fixed, and the certainty ban now reaches `.prob` and `.more` (D-033).
+- Still open: the maintainer verifies at least one case per real-data trap, including the two traps picked by hand (D-032).
 
 ## P7 — Evals and the v0.1 release
 - [ ] 8–10 trap cases with maintainer-written expectations; billed runs with and without the skill (at least 2 runs)
