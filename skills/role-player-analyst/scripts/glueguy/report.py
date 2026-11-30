@@ -13,6 +13,7 @@ from glueguy.aggregate import pool_box
 from glueguy.inference import uncertainty
 from glueguy.leagues import get_league
 from glueguy.metrics import GROUPS, METRICS, PCT, MetricOutput, Result, compute, token_label
+from glueguy.rules import Context, elicit, evaluate_role, evaluate_rules, evaluate_take
 from glueguy.schema import BoxScore
 from glueguy.validate import Report
 
@@ -51,7 +52,37 @@ def _metric_dict(output: MetricOutput) -> dict:
     return entry
 
 
-def build_analysis(box: BoxScore, report: Report, source: str, *, accepted: bool = False) -> dict:
+def _declarations(box: BoxScore, role, take, external) -> tuple:
+    """The user's role, take and external ratings: command line first, then the input file."""
+    extras = box.extras
+    role = role or extras.get("declared_role")
+    take = take or extras.get("take")
+    merged = {}
+    if isinstance(extras.get("external"), dict):
+        merged.update({k: v for k, v in extras["external"].items() if isinstance(v, (int, float))})
+    merged.update(external or {})
+    return role, take, merged
+
+
+def _supplied_percentages(box: BoxScore) -> dict[str, list[float]]:
+    out: dict[str, list[float]] = {}
+    for game in box.games:
+        if game.player is not None:
+            for name, pct in game.player.pcts.items():
+                out.setdefault(name, []).append(pct.value)
+    return out
+
+
+def build_analysis(
+    box: BoxScore,
+    report: Report,
+    source: str,
+    *,
+    accepted: bool = False,
+    role: str | None = None,
+    take: str | None = None,
+    external: dict[str, float] | None = None,
+) -> dict:
     league = get_league(report.league) if report.league else None
     pooled = pool_box(box, league)
     metrics, unavailable = {}, {}
@@ -69,6 +100,19 @@ def build_analysis(box: BoxScore, report: Report, source: str, *, accepted: bool
         if scope in pooled.scopes:
             totals[name] = pooled.scopes[scope].lines[key].to_dict()
     names = [game.player.name for game in box.games if game.player and game.player.name]
+    role, take, external = _declarations(box, role, take, external)
+    player_line = pooled.scopes["player"].lines["p"] if "player" in pooled.scopes else None
+    ctx = Context(
+        metrics=metrics,
+        minutes=player_line.minutes if player_line else None,
+        games=player_line.games_played if player_line else 0,
+        external=external,
+        take=take,
+        role=role,
+        supplied_percentages=_supplied_percentages(box),
+    )
+    flags = evaluate_rules(ctx)
+    role_result = evaluate_role(ctx)
     return {
         "format": ANALYSIS_FORMAT,
         "glueguy": __version__,
@@ -93,6 +137,11 @@ def build_analysis(box: BoxScore, report: Report, source: str, *, accepted: bool
         "totals": totals,
         "metrics": metrics,
         "unavailable": unavailable,
+        "external": external,
+        "flags": flags,
+        "role": role_result,
+        "take": evaluate_take(ctx, flags),
+        "elicit": elicit(flags, role_result),
     }
 
 
