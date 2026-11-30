@@ -12,6 +12,8 @@ from dataclasses import dataclass
 from functools import cache
 
 from glueguy.datafile import load
+from glueguy.metrics import METRICS
+from glueguy.uncertainty import jeffreys_interval
 
 VERDICTS = ("supported", "not supported", "can't tell from a box score", "misleading frame")
 SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2}
@@ -81,6 +83,24 @@ def _pct(value: float) -> str:
     return f"{100 * value:.1f} %"
 
 
+def _attempts(metric: str, entry: dict) -> float | None:
+    """The attempts behind a binomial rate, read from the metric's inputs."""
+    spec = METRICS.get(metric)
+    if spec is None or spec.binomial is None:
+        return None
+    return entry.get("inputs", {}).get(f"p.{spec.binomial[1]}")
+
+
+def _typical_width(attempts: float) -> float:
+    """The 80 % interval's width for a rate of one half on these attempts: the widest it gets.
+
+    At 0 % or 100 % the interval narrows because the rate sits at the edge, not because
+    the sample is large, so a perfect 6/6 would otherwise pass as settled (D-033).
+    """
+    found = jeffreys_interval(attempts / 2, attempts)
+    return found.hi - found.lo
+
+
 def _check(rule: dict, ctx: Context) -> tuple[list[str], str] | None:
     """(metrics concerned, computed reason) if the rule fires, else None."""
     cond = rule["condition"]
@@ -89,9 +109,18 @@ def _check(rule: dict, ctx: Context) -> tuple[list[str], str] | None:
     if kind == "interval_wider_than":
         wide = []
         for metric in rule["metrics"]:
-            interval = ctx.metrics.get(metric, {}).get("interval")
-            if interval and interval["hi"] - interval["lo"] > cond["width"]:
+            entry = ctx.metrics.get(metric, {})
+            interval = entry.get("interval")
+            if not interval:
+                continue
+            attempts = _attempts(metric, entry)
+            width = interval["hi"] - interval["lo"]
+            if attempts:
+                width = max(width, _typical_width(attempts))
+            if width > cond["width"]:
                 span = f"{_pct(interval['lo'])} to {_pct(interval['hi'])}"
+                if attempts:
+                    span += f" on {attempts:g} attempts"
                 wide.append((metric, span))
         if wide:
             text = "; ".join(f"{m}: 80 % interval {s}" for m, s in wide)

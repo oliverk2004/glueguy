@@ -54,7 +54,8 @@ Run them from this skill's folder (`python scripts/analyze.py ...`), or give the
    - cite every rule you rely on as `[F:rule_id]`, and every high-severity rule that fired;
    - give the take one of the allowed verdicts, and say why;
    - while a small-sample flag is active, no words of certainty ("clearly", "elite",
-     "proves"): give the interval instead.
+     "proves"), and no `.wep`, `.prob` or `.more` of a flagged metric that sounds settled:
+     give the interval instead.
 7. **Render.** `python scripts/analyze.py render analysis.json draft.md --lang en`
    (`--lang fi` for Finnish: decimal commas and Finnish probability words).
    Exit 2 lists lint errors with line and column: fix the draft and render again, at most

@@ -24,6 +24,10 @@ Parked during P3:
 - **Intervals for per-40 rates** (a Poisson model with a Gamma posterior), which needs the incomplete gamma function.
 - **Finnish wording** for the bands, with the v0.2 EN+FI vocabulary.
 
+Parked during P6:
+- **A faster attempts-to-confidence** for league-wide runs (v0.2 priors, v0.3 validation studies). Its exact scan takes most of a full analysis (LEARNING_LOG P6).
+- **`find_traps.py --pick TRAP=FILE`** for the hand-picked traps (steals-defense-missing-opp, rating-name-collision). It would write the fixture with the trap applied, such as the opponent rows dropped.
+
 ## Considered and not planned
 
 | Idea | Why not (for now) |
