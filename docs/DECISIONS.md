@@ -208,6 +208,9 @@ The marketplace (`.claude-plugin/marketplace.json` at the repository root) lists
   - The judge is a sonnet-tier model other than the one under test, as the runner's built-in authoring guide advises.
   - `--trust-plugin` is used only on the maintainer's explicit yes.
 - **Open for the maintainer:** rewrite the llm rubrics; then a one-run pilot to calibrate them and to price the full runs.
+- **Amended after the pilot (2026-12-01).**
+  - Each llm rubric that forbids something now also asks for a real answer ("gives a view on ... and does not ..."). In the pilot, a failed run's empty answer passed "does not call him an elite shooter".
+  - The runner refuses Bash where it cannot sandbox it, so the suite runs on macOS or on Linux with the sandbox backend, not on Windows without the Windows sandbox.
 
 ## D-035: Code compares the candidates with NBA.com's official numbers (2026-11-30)
 - **Why.** P6 asks the maintainer to verify each candidate against the public box scores. The maintainer reviewed `VERIFY.md` quickly but compared nothing, and a comparison by hand of 25 candidates is slow and error-prone.
