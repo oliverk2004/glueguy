@@ -152,3 +152,13 @@ The rule and role texts are drafts until the maintainer approves them (ROADMAP P
 | Lint classes | SPEC F6; D-005, D-030, D-033 | `references/narrative-contract.md` documents them, and a test keeps it complete. |
 | Plugin and marketplace manifests | Claude Code documentation: plugins reference and plugin marketplaces (read 2026-11-29) | Checked with `claude plugin validate --strict` (D-029). |
 | SKILL.md format | Claude Code documentation: skills (read 2026-11-29) | Frontmatter `name` and `description`; under 500 lines. |
+
+### Evals
+
+| Item | Source | Notes |
+|---|---|---|
+| The ten traps | SPEC F8; the eval plan behind ROADMAP P7 | One case each (D-034). |
+| Case and grader format | `claude plugin eval --help` and the authoring guide built into `claude plugin eval init`, Claude Code 2.1.332 (read 2026-11-30) | The grader schema is strict. |
+| Inputs | `tools/make_synthetic.py`, through `tools/make_evals.py` | Synthetic (D-009). `input.csv` carries the header. |
+| Fairness rule | SPEC F8: skill-specific artifacts are never scored | Regex graders check only values a baseline could compute (D-034). |
+| Judge model | The same authoring guide: a sonnet-tier judge that is not the model under test | D-034 |

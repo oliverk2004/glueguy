@@ -185,3 +185,26 @@ The marketplace (`.claude-plugin/marketplace.json` at the repository root) lists
 - **The search reports misses.** `research/find_traps.py` keeps a candidate on which glueguy's own rule does not fire and lists it under `missed` instead of dropping it. A miss is a finding about glueguy, not about the data.
 - **The ban reaches the numbers.** On 6/6 the flat prior gives `{fg3_pct.prob}` = 1.00 and `{fg3_pct.more}` = 0 (D-023), which oversell the sample as much as "almost certain" does. While the metric is flagged, the linter now rejects a `.prob` in the "almost certain" bands (at least 0.99 or at most 0.01) and a `.more` of zero, as `certainty_word`, the same as the `.wep` of D-030. Unflagged strong evidence keeps them: 160/180 free throws may sound settled (the overhedge control).
 - **What this does not fix.** `analysis.json` still holds the flat-prior numbers, and a narrative could paraphrase them in words the certainty list does not know. The empirical-Bayes priors of v0.2 are the real fix.
+
+## D-034: The eval suite (2026-11-30, rubrics for the maintainer to rewrite)
+- **Format.** There is one folder per trap in `skills/role-player-analyst/evals/`, ten in all, in the format that `claude plugin eval` reads (Claude Code 2.1.332): `prompt.md` with its frontmatter, and `graders/*.md`. The runner's grader schema is strict, so the files use only its documented keys.
+- **Inputs.**
+  - The inputs are synthetic (D-009) and pasted into the prompt as CSV. No scaffold script is needed, and both arms see the same input.
+  - Season-level traps give season totals with GP; game-level traps give one row per game.
+  - The user's own claims, such as an ORtg of 131 or an OFFRTG of 118.4, are inputs like the take.
+- **Generated.**
+  - `tools/make_evals.py` writes the cases and asserts that each trap is in its data, and a test keeps the committed files equal to its output.
+  - The llm rubrics are the exception. The generator writes them only into a new case, as drafts, and then leaves them to the maintainer to edit as markdown.
+  - The numbers in the prompts and in the regex graders are computed, never typed.
+  - When a synthetic player's line is swapped in, the teammates' attempts and the opponent's turnovers grow as needed, so the cross-team identities still hold.
+- **Graders.**
+  - Regex graders check only constants that a competent baseline could also compute, and accept 49.0, 49 % and .490.
+  - Regex is never used for wording, because "not an elite shooter" contains "elite shooter". The plan's regex for that case became an llm check.
+  - Llm graders state checkable claims. `skill-used` is an indicator only (with-only), per the fairness rule of SPEC F8.
+- **Runs.**
+  - Each case has two runs per arm by default, the plan's minimum.
+  - Bash for Python and Write are granted at run time.
+  - Reports stay local (`--no-publish`), since publishing is the runner's default.
+  - The judge is a sonnet-tier model other than the one under test, as the runner's built-in authoring guide advises.
+  - `--trust-plugin` is used only on the maintainer's explicit yes.
+- **Open for the maintainer:** rewrite the llm rubrics; then a one-run pilot to calibrate them and to price the full runs.
