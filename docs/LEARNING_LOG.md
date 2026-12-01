@@ -66,3 +66,14 @@ _(Draft by Claude; rewrite in your own words.)_
 - **The certainty ban needed numbers too.** On 6/6, `.prob` said 1.00 and `.more` said 0. A ban on words alone left the same claim open in digits.
 - **An analysis takes about half a second.** Most of the time goes to the exact scan in `attempts_to_confidence`, about 70 ms per metric. A season of about 550 players therefore takes 4–5 minutes. That is fine once a season, but league-wide work in v0.2 may want it faster.
 - **New channels, same terms.** MCP servers and wrappers for NBA data reach the same sources, so they do not change D-009.
+- **stats.nba.com stops answering.** The two season requests worked in the morning. A few hours later, even a one-player request timed out. The verification script now caches its requests, pauses between them, gives up after two failures, and reports "unchecked" apart from a real difference.
+- **"Looks good" is not a check.** The maintainer's quick look at `VERIFY.md` was honest about what it was, so the comparison became code that records what it compared with.
+
+## P7 — Evals and the v0.1 release (2026-11-30, started)
+_(Draft by Claude; rewrite in your own words.)_
+- **The runner documents itself.** `claude plugin eval init` carries a full authoring guide, and the case schema, with strict grader keys, is in the CLI itself. Reading it there gave the exact format of this version.
+- **Reports are published by default.** `claude plugin eval` publishes its HTML report to claude.ai unless it gets `--no-publish`. For a project whose data must not leave the machine, that default needs a flag every time.
+- **A regex cannot tell a claim from its denial.** "Not an elite shooter" contains "elite shooter", so wording is checked by an llm grader, and regex is kept for computed numbers.
+- **A number has many spellings.** The same TS% is written 49.0 %, 49 % or .490, and a grader that accepts only one form would fail correct answers.
+- **Synthetic data needs the same identities as real data.** Swapping a designed line into a synthetic game broke the cross-team rebound bound. The generator now gives the teammates the missed shots that the rebounds need, and each case asserts its trap before it is written.
+- **The pilot ran nothing, and still scored.** On this Windows machine, the runner refused every run, because Bash was granted and there was no sandbox to confine it. It graded the empty answers anyway: 0.33 in both arms, from a rubric that forbade something an empty answer cannot do. A rubric that only forbids can be passed by silence, and a score can hide an error.

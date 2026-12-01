@@ -25,7 +25,7 @@ Bulk data is never committed (`data/raw/` is gitignored), and no non-public data
 - Basketball-Reference and Sports-Reference are not scraped.
 - `research/fetch_nba.py` uses nba_api's LeagueGameLog endpoint, two requests per season (D-031). The 2025-26 response (fetched 2026-11-30) has exactly the columns nba_api 1.12.0 declares, and the conversion refuses a response whose columns do not cover the required fields.
 - `research/find_traps.py` searches for the traps of the eval plan (SPEC F8, ROADMAP P7). Its filters are judgment calls (D-032), and every number in a candidate comes from glueguy's own analysis.
-- The maintainer verifies chosen candidates by hand against the official box scores or the player's public season page, and records the date and source in the fixture (`_provenance.verified`).
+- `research/verify_cases.py` compares each candidate with NBA.com's official box scores (BoxScoreTraditionalV3) or season totals (LeagueDashPlayerStats), and records a match in the fixture (`_provenance.verified`, D-035). These endpoints are NBA.com's too: the check confirms the conversion, not NBA.com.
 - Takedown: if you represent a rights holder and want a file removed, please open an issue.
 
 ## Rulebooks and manuals
@@ -152,3 +152,13 @@ The rule and role texts are drafts until the maintainer approves them (ROADMAP P
 | Lint classes | SPEC F6; D-005, D-030, D-033 | `references/narrative-contract.md` documents them, and a test keeps it complete. |
 | Plugin and marketplace manifests | Claude Code documentation: plugins reference and plugin marketplaces (read 2026-11-29) | Checked with `claude plugin validate --strict` (D-029). |
 | SKILL.md format | Claude Code documentation: skills (read 2026-11-29) | Frontmatter `name` and `description`; under 500 lines. |
+
+### Evals
+
+| Item | Source | Notes |
+|---|---|---|
+| The ten traps | SPEC F8; the eval plan behind ROADMAP P7 | One case each (D-034). |
+| Case and grader format | `claude plugin eval --help` and the authoring guide built into `claude plugin eval init`, Claude Code 2.1.332 (read 2026-11-30) | The grader schema is strict. |
+| Inputs | `tools/make_synthetic.py`, through `tools/make_evals.py` | Synthetic (D-009). `input.csv` carries the header. |
+| Fairness rule | SPEC F8: skill-specific artifacts are never scored | Regex graders check only values a baseline could compute (D-034). |
+| Judge model | The same authoring guide: a sonnet-tier judge that is not the model under test | D-034 |

@@ -28,6 +28,10 @@ Parked during P6:
 - **A faster attempts-to-confidence** for league-wide runs (v0.2 priors, v0.3 validation studies). Its exact scan takes most of a full analysis (LEARNING_LOG P6).
 - **`find_traps.py --pick TRAP=FILE`** for the hand-picked traps (steals-defense-missing-opp, rating-name-collision). It would write the fixture with the trap applied, such as the opponent rows dropped.
 
+Parked during P7:
+- **Finnish eval cases.** The skill answers in Finnish too (D-027), but v0.1's graders are written for English answers.
+- **A local run on the verified real cases** (D-009 allows it on the maintainer's machine). It would be a private check that the synthetic cases behave like the real ones, with no published numbers.
+
 ## Considered and not planned
 
 | Idea | Why not (for now) |

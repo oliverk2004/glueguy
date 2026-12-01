@@ -29,6 +29,7 @@ def _load(name: str, path: Path):
 
 fetch_nba = _load("fetch_nba", ROOT / "research" / "fetch_nba.py")
 find_traps = _load("find_traps", ROOT / "research" / "find_traps.py")
+verify_cases = _load("verify_cases", ROOT / "research" / "verify_cases.py")
 cp = _load("check_provenance", ROOT / "tools" / "check_provenance.py")
 
 P_HEADERS = [
@@ -387,3 +388,128 @@ def test_only_the_fetch_imports_nba_api():
         names |= {node.module.split(".")[0] for node in tree.body
                   if isinstance(node, ast.ImportFrom) and node.module}  # fmt: skip
         assert names <= set(sys.stdlib_module_names) | {"__future__", "glueguy"}, names
+
+
+# --- verify_cases -------------------------------------------------------------------------
+
+
+def _dataset(rows: list[dict]) -> dict:
+    headers = sorted({key for row in rows for key in row})
+    return {"headers": headers, "data": [[row.get(h) for h in headers] for row in rows]}
+
+
+def official_box(game: dict, player_id: str) -> dict:
+    """What BoxScoreTraditionalV3 would say about a fixture game, made from the same rows."""
+    rows = {row["row_type"]: row for row in game["rows"]}
+    keys = {field: key for key, field in verify_cases.V3.items()}
+
+    def v3(row: dict, **ids) -> dict:
+        return ids | {keys[f]: row[f] for f in keys} | {"minutes": f"{row['min']}:00"}
+
+    players = [v3(rows["player"], personId=int(player_id), teamId=1)]
+    teams = [v3(rows["team"], teamId=1, teamCity="Team", teamName="A"),
+             v3(rows["opponent"], teamId=2, teamCity="Team", teamName="B")]  # fmt: skip
+    return {"players": _dataset(players), "teams": _dataset(teams)}
+
+
+def official_totals(path: Path, extra_minutes: float = 0.3) -> dict:
+    """What LeagueDashPlayerStats (Totals) would say about a fixture season."""
+    games = json.loads(path.read_text(encoding="utf-8"))["games"]
+    players = [row for game in games for row in game["rows"] if row["row_type"] == "player"]
+    names = {"fgm": "FGM", "fga": "FGA", "fg3m": "FG3M", "fg3a": "FG3A", "ftm": "FTM",
+             "fta": "FTA", "orb": "OREB", "drb": "DREB", "reb": "REB", "ast": "AST",
+             "stl": "STL", "blk": "BLK", "tov": "TOV", "pf": "PF", "pts": "PTS"}  # fmt: skip
+    row = {upper: sum(p[key] for p in players) for key, upper in names.items()}
+    return row | {"GP": len(players), "MIN": sum(p["min"] for p in players) + extra_minutes}
+
+
+@pytest.fixture
+def written(boxes, tmp_path) -> Path:
+    folder = tmp_path / "players"
+    folder.mkdir()
+    for player_id, box in boxes.items():
+        (folder / f"{player_id}.json").write_text(json.dumps(box), encoding="utf-8")
+    assert find_traps.main([str(folder), "--out", str(tmp_path / "traps")]) == 0
+    return tmp_path / "traps" / "fixtures"
+
+
+def _boxes_for(path: Path) -> dict:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    player_id = path.stem.split("--")[1]
+    return {game["game"]: official_box(game, player_id) for game in data["games"]}
+
+
+def test_matching_fixtures_are_marked_verified(written):
+    stretch = written / "hot-small-sample--101.json"
+    season = written / "overhedge-control--104.json"
+    found = verify_cases.verify(
+        [stretch, season], "2024-25", "Regular Season", 0,
+        get_box=_boxes_for(stretch).__getitem__,
+        get_totals=lambda *a: {"104": official_totals(season)},
+    )  # fmt: skip
+    assert found == {stretch.name: [], season.name: []}
+    for path, how in ((stretch, "official box scores"), (season, "season totals")):
+        verified = json.loads(path.read_text(encoding="utf-8"))["_provenance"]["verified"]
+        assert how in verified and "research/verify_cases.py" in verified
+
+
+def test_one_differing_number_keeps_a_fixture_unverified(written):
+    stretch = written / "hot-small-sample--101.json"
+    boxes = _boxes_for(stretch)
+    game = next(iter(boxes.values()))
+    game["players"]["data"][0][game["players"]["headers"].index("threePointersMade")] += 1
+    found = verify_cases.verify(
+        [stretch], "2024-25", "Regular Season", 0, get_box=boxes.__getitem__
+    )
+    assert found[stretch.name] == [f"game {next(iter(boxes))} player fg3m: 2 vs official 3"]
+    assert json.loads(stretch.read_text(encoding="utf-8"))["_provenance"]["verified"] is None
+
+
+def test_season_minutes_may_differ_only_by_the_rounding(written):
+    season = written / "overhedge-control--104.json"
+    games = len(json.loads(season.read_text(encoding="utf-8"))["games"])
+    off = official_totals(season, extra_minutes=0.5 * games + 1)
+    found = verify_cases.verify([season], "2024-25", "Regular Season", 0,
+                                get_totals=lambda *a: {"104": off})  # fmt: skip
+    assert len(found[season.name]) == 1 and "min" in found[season.name][0]
+
+
+@pytest.mark.parametrize("text, value", [(34, 34.0), ("34:12", 34.2), ("PT34M12.00S", 34.2)])
+def test_minutes_in_every_official_format(text, value):
+    assert verify_cases.minutes(text) == pytest.approx(value)
+
+
+def test_verify_makes_no_request_without_the_decision(tmp_path, capsys):
+    assert verify_cases.main(["--season", "2025-26", "--traps", str(tmp_path)]) == 1
+    assert "D-009" in capsys.readouterr().err
+
+
+def test_an_unreachable_nba_com_is_reported_and_not_hammered(written):
+    calls = []
+
+    def down(*args):
+        calls.append(args)
+        raise TimeoutError("read timed out")
+
+    fixtures = [written / "hot-small-sample--101.json", written / "overhedge-control--104.json"]
+    found = verify_cases.verify(fixtures, "2024-25", "Regular Season", 0, get_box=down,
+                                get_totals=down)  # fmt: skip
+    assert len(calls) == verify_cases.Requests.GIVE_UP_AFTER
+    assert "could not fetch from NBA.com (TimeoutError)" in found[fixtures[0].name][0]
+    assert found[fixtures[1].name] == ["season: not checked: NBA.com did not answer the earlier "
+                                       "requests"]  # fmt: skip
+    for path in fixtures:
+        assert json.loads(path.read_text(encoding="utf-8"))["_provenance"]["verified"] is None
+
+
+def test_the_report_tells_a_difference_from_no_answer(capsys):
+    results = {
+        "a.json": [],
+        "b.json": ["game 1 player fg3m: 2 vs official 3"],
+        "c.json": ["season: could not fetch from NBA.com (ReadTimeout)"],
+    }
+    assert verify_cases.report(results) == 2
+    out = capsys.readouterr().out
+    assert "ok        a.json" in out and "differs   b.json" in out and "unchecked c.json" in out
+    assert verify_cases.report({"c.json": results["c.json"]}) == 3
+    assert verify_cases.report({"a.json": []}) == 0

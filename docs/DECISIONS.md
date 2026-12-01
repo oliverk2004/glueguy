@@ -163,9 +163,9 @@ The marketplace (`.claude-plugin/marketplace.json` at the repository root) lists
 ## D-032: How the trap search picks candidates (2026-11-29, filters for the maintainer to tune)
 - **Which traps use real data.**
   - Five are searched in the data: hot-small-sample, small-minutes-per36, average-of-percentages, overhedge-control, and the box-score half of ortg-low-usage. For ortg-low-usage, the ORtg itself is looked up by hand.
-  - Two use real data picked by hand: steals-defense-missing-opp (a player known for defense) and rating-name-collision (NBA.com's OFFRTG).
+  - Two were to use real data picked by hand: steals-defense-missing-opp (a player known for defense) and rating-name-collision (NBA.com's OFFRTG). **Amended 2026-11-30, by the maintainer:** they stay synthetic, because their trap is in the frame, not in the numbers, and the published cases are synthetic anyway (D-009).
   - Three stay synthetic: fiba-eff-ot, because no FIBA source is fetched, and typo-identity and injection-in-name, which are constructed errors.
-  - P6's done-criterion covers the first seven.
+  - P6's done-criterion therefore covers the five searched traps.
 - **Filters** (`FILTERS` in `research/find_traps.py`). They pick vivid cases and never reach the skill.
   - hot-small-sample: a stretch of 2–5 appearances with 4–10 three-point attempts, at least 75 % made, by a shooter at no more than 40 % on at least 50 season attempts.
   - small-minutes-per36: at least 5 games at no more than 8 minutes, with at least 22 points per 40.
@@ -177,11 +177,45 @@ The marketplace (`.claude-plugin/marketplace.json` at the repository root) lists
   - A searched trap counts only if its rule fires there: `small_sample_rate` on `fg3_pct` for the stretch, `small_minutes_extrapolation` on `pts_per40`.
   - The overhedge control counts only if `small_sample_rate` does not fire on `ft_pct`.
 - **Bad lines.** A game that fails validation is left out and counted, and no stretch crosses it. Leaving out a whole season for one bad line could lose many players, and leaving games out silently would break Principle 2, so the count is reported.
-- **Verification.** The maintainer checks each chosen candidate against the public box scores: a stretch game by game, a season by its totals and a few of its games. The date and the source go into the fixture's `verified` field. Under D-009 the fixtures stay in `data/raw/traps/` and are never committed.
+- **Verification.** The maintainer checks each chosen candidate against the public box scores: a stretch game by game, a season by its totals and a few of its games. The date and the source go into the fixture's `verified` field. Under D-009 the fixtures stay in `data/raw/traps/` and are never committed. **Amended by D-035:** code makes the comparison.
 
-## D-033: The small-sample rule holds at 0 % and 100 % (2026-11-30, for the maintainer to review)
+## D-033: The small-sample rule holds at 0 % and 100 % (2026-11-30, approved by the maintainer)
 - **The gap.** P6's first run on real data showed that `small_sample_rate` (D-024) fired on 5/6 from three but not on 6/6, 8/8 or 10/10, nor on 0/6. At the edge, the 80 % interval narrows because the rate sits at 0 or 100 %, not because the sample is large: 6/6 gives 80.6 to 100 %, which is 19.4 points wide. With the rule silent, D-030's certainty ban was off too, so a perfect hot stretch could be rendered as "almost certainly" above the teammates. That is exactly the trap of the hot-small-sample case. The trap search hid the gap at first, because it dropped every candidate on which the rule did not fire.
 - **The fix.** The rule now takes the wider of two intervals: the one at the observed rate, and the one for a rate of one half on the same attempts, which is the widest an interval gets on that many attempts. With the width of 0.20 unchanged, the rule therefore fires on fewer than 40 attempts whatever the rate. At 40 or more it behaves as before. The width stays the rule's only number, and the 40 follows from it (a test computes it). The reason text now gives the attempts.
 - **The search reports misses.** `research/find_traps.py` keeps a candidate on which glueguy's own rule does not fire and lists it under `missed` instead of dropping it. A miss is a finding about glueguy, not about the data.
 - **The ban reaches the numbers.** On 6/6 the flat prior gives `{fg3_pct.prob}` = 1.00 and `{fg3_pct.more}` = 0 (D-023), which oversell the sample as much as "almost certain" does. While the metric is flagged, the linter now rejects a `.prob` in the "almost certain" bands (at least 0.99 or at most 0.01) and a `.more` of zero, as `certainty_word`, the same as the `.wep` of D-030. Unflagged strong evidence keeps them: 160/180 free throws may sound settled (the overhedge control).
 - **What this does not fix.** `analysis.json` still holds the flat-prior numbers, and a narrative could paraphrase them in words the certainty list does not know. The empirical-Bayes priors of v0.2 are the real fix.
+
+## D-034: The eval suite (2026-11-30, rubrics for the maintainer to rewrite)
+- **Format.** There is one folder per trap in `skills/role-player-analyst/evals/`, ten in all, in the format that `claude plugin eval` reads (Claude Code 2.1.332): `prompt.md` with its frontmatter, and `graders/*.md`. The runner's grader schema is strict, so the files use only its documented keys.
+- **Inputs.**
+  - The inputs are synthetic (D-009) and pasted into the prompt as CSV. No scaffold script is needed, and both arms see the same input.
+  - Season-level traps give season totals with GP; game-level traps give one row per game.
+  - The user's own claims, such as an ORtg of 131 or an OFFRTG of 118.4, are inputs like the take.
+- **Generated.**
+  - `tools/make_evals.py` writes the cases and asserts that each trap is in its data, and a test keeps the committed files equal to its output.
+  - The llm rubrics are the exception. The generator writes them only into a new case, as drafts, and then leaves them to the maintainer to edit as markdown.
+  - The numbers in the prompts and in the regex graders are computed, never typed.
+  - When a synthetic player's line is swapped in, the teammates' attempts and the opponent's turnovers grow as needed, so the cross-team identities still hold.
+- **Graders.**
+  - Regex graders check only constants that a competent baseline could also compute, and accept 49.0, 49 % and .490.
+  - Regex is never used for wording, because "not an elite shooter" contains "elite shooter". The plan's regex for that case became an llm check.
+  - Llm graders state checkable claims. `skill-used` is an indicator only (with-only), per the fairness rule of SPEC F8.
+- **Runs.**
+  - Each case has two runs per arm by default, the plan's minimum.
+  - Bash for Python and Write are granted at run time.
+  - Reports stay local (`--no-publish`), since publishing is the runner's default.
+  - The judge is a sonnet-tier model other than the one under test, as the runner's built-in authoring guide advises.
+  - `--trust-plugin` is used only on the maintainer's explicit yes.
+- **Open for the maintainer:** rewrite the llm rubrics; then a one-run pilot to calibrate them and to price the full runs.
+- **Amended after the pilot (2026-12-01).**
+  - Each llm rubric that forbids something now also asks for a real answer ("gives a view on ... and does not ..."). In the pilot, a failed run's empty answer passed "does not call him an elite shooter".
+  - The runner refuses Bash where it cannot sandbox it, so the suite runs on macOS or on Linux with the sandbox backend, not on Windows without the Windows sandbox.
+
+## D-035: Code compares the candidates with NBA.com's official numbers (2026-11-30)
+- **Why.** P6 asks the maintainer to verify each candidate against the public box scores. The maintainer reviewed `VERIFY.md` quickly but compared nothing, and a comparison by hand of 25 candidates is slow and error-prone.
+- **How.** `research/verify_cases.py` compares each fixture with other NBA.com endpoints than the game log it came from:
+  - a stretch, game by game, with the official box score (BoxScoreTraditionalV3): the player's line and both teams' totals;
+  - a season, with the player's season totals (LeagueDashPlayerStats, one request for every player).
+- **Rules.** Counts must match exactly. Minutes may differ by the game log's rounding, 30 seconds a game. A match writes the date and the endpoint into `_provenance.verified`; a difference leaves it null and is printed.
+- **Limits.** The endpoints come from the same organization, so the check confirms the fetch and the conversion, not NBA.com's own numbers. It makes one request per stretch game plus one for all season totals, pauses between requests, and stops after two failures in a row. This extends D-031's two requests per season, still on the maintainer's machine only (D-009).
