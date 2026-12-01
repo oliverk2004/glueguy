@@ -25,7 +25,7 @@ Bulk data is never committed (`data/raw/` is gitignored), and no non-public data
 - Basketball-Reference and Sports-Reference are not scraped.
 - `research/fetch_nba.py` uses nba_api's LeagueGameLog endpoint, two requests per season (D-031). The 2025-26 response (fetched 2026-11-30) has exactly the columns nba_api 1.12.0 declares, and the conversion refuses a response whose columns do not cover the required fields.
 - `research/find_traps.py` searches for the traps of the eval plan (SPEC F8, ROADMAP P7). Its filters are judgment calls (D-032), and every number in a candidate comes from glueguy's own analysis.
-- The maintainer verifies chosen candidates by hand against the official box scores or the player's public season page, and records the date and source in the fixture (`_provenance.verified`).
+- `research/verify_cases.py` compares each candidate with NBA.com's official box scores (BoxScoreTraditionalV3) or season totals (LeagueDashPlayerStats), and records a match in the fixture (`_provenance.verified`, D-035). These endpoints are NBA.com's too: the check confirms the conversion, not NBA.com.
 - Takedown: if you represent a rights holder and want a file removed, please open an issue.
 
 ## Rulebooks and manuals
